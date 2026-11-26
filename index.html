@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Бункеры и Противогазы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090c0a;--bg-grid:rgba(143,184,148,0.045);--panel:rgba(18,24,20,0.94);--panel-2:rgba(25,34,28,0.92);--panel-3:#101612;--border:#2a382e;--border-hi:#3f5545;--text:#edf3ee;--muted:#8b9c90;--accent:#84cc16;--accent-dark:#4d7c0f;--accent-glow:rgba(132,204,22,0.25);--xp:#38bdf8;--xp-glow:rgba(56,189,248,0.22);--warn:#f59e0b;--danger:#ef4444;--hazard:repeating-linear-gradient(-45deg,rgba(245,158,11,0.14),rgba(245,158,11,0.14) 8px,rgba(15,20,16,0.45) 8px,rgba(15,20,16,0.45) 16px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background-color:var(--bg);background-image:radial-gradient(circle at 50% -10%,rgba(132,204,22,0.09),transparent 55%),linear-gradient(to right,var(--bg-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--bg-grid) 1px,transparent 1px);background-size:100% 100%,28px 28px,28px 28px;color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+h1,h2,h3,.bunker-name,.screen-title{font-family:'Chakra Petch','Inter',sans-serif;letter-spacing:0.4px}
+.mono,.pill,.risk-meter .value,#hack-noise-pct,.q-reward,.result-price,.result-xp,.stats-bar span{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#app{max-width:920px;margin:0 auto;min-height:100dvh;padding:12px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(15,21,17,0.88);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:10px 12px;position:sticky;top:8px;z-index:20;box-shadow:0 10px 28px rgba(0,0,0,0.45)}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:var(--panel-2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05)}
+.pill.money-pill{color:#bef264;border-color:rgba(132,204,22,0.35)}
+.pill.xp-pill{border-color:rgba(56,189,248,0.4);color:var(--xp);background:rgba(14,32,42,0.72)}
+.pill.eq-pill{border-color:rgba(148,163,184,0.25)}
+button{font:inherit;color:inherit;cursor:pointer;border:none;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:not-allowed}
+.icon-btn{width:40px;height:40px;border-radius:11px;background:var(--panel-2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:17px;transition:border-color .15s,transform .1s}
+.icon-btn:active{transform:scale(.95)}
+.btn{background:linear-gradient(180deg,#94e01c 0%,#65a30d 100%);color:#091005;font-family:'Chakra Petch','Inter',sans-serif;font-weight:700;border-radius:11px;padding:12px 16px;font-size:14px;min-height:44px;box-shadow:0 4px 16px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,0.35);transition:transform .1s,filter .15s}
+.btn:active:not(:disabled){transform:scale(.98);filter:brightness(.95)}
+.btn.secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);font-family:'Inter',sans-serif;font-weight:600}
+.btn.secondary:hover:not(:disabled){border-color:var(--border-hi)}
+.btn.small{padding:8px 12px;min-height:36px;font-size:12px;border-radius:9px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row .btn{flex:1 1 160px}
+.screen{display:none;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,0.45);animation:fadeScreen .18s ease-out}
+.screen.active{display:block}
+@keyframes fadeScreen{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap}
+.screen-title{margin:0;font-size:20px;text-transform:uppercase}
+.menu-hero{text-align:center;padding:10px 6px 14px;border-radius:12px;background:linear-gradient(180deg,rgba(132,204,22,0.08),transparent);margin-bottom:12px}
+.menu-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#bef264;background:rgba(132,204,22,0.12);border:1px solid rgba(132,204,22,0.28);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.menu-hero h1{margin:0 0 6px;font-size:clamp(22px,5vw,30px);text-transform:uppercase}
+.menu-hero p{margin:0;color:var(--muted);font-size:13px}
+.level-card{background:linear-gradient(135deg,rgba(14,30,40,0.85),var(--panel-2));border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 0 24px rgba(56,189,248,0.07)}
+.level-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.level-badge{color:var(--xp);font-family:'Chakra Petch',sans-serif;letter-spacing:.4px}
+.level-xp-text{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace}
+.xp-track{height:10px;background:#080c0f;border:1px solid rgba(56,189,248,0.22);border-radius:999px;overflow:hidden}
+.xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#7dd3fc);box-shadow:0 0 12px var(--xp-glow);transition:width .25s}
+.menu-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.menu-actions .btn.primary-wide{grid-column:1/-1;padding:15px;font-size:16px}
+.stats-bar{background:var(--panel-3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.stats-bar span{color:var(--text);font-weight:700}
+.quests-box h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--muted)}
+.quest{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.quest.done{opacity:.65;border-color:var(--accent-dark);background:rgba(77,124,15,0.14)}
+.q-reward{color:#fbbf24;font-weight:700;font-size:12px;white-space:nowrap}
+.conditions-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.condition{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
+.condition .mod{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace}
+.bunker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px}
+.bunker-card{position:relative;background:linear-gradient(180deg,rgba(28,39,32,0.96) 0%,rgba(16,22,18,0.98) 100%);border:1px solid var(--border);border-radius:14px;padding:13px;cursor:pointer;transition:transform .14s,border-color .14s,box-shadow .14s}
+.bunker-card:not(.locked):hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.4),0 0 18px rgba(132,204,22,0.12)}
+.bunker-card:not(.locked):active{transform:scale(.99)}
+.bunker-card.locked{opacity:.72;cursor:not-allowed;border-style:dashed;background:var(--hazard),#121714}
+.bunker-top-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bunker-codename{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);font-weight:700}
+.req-badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(56,189,248,0.14);color:var(--xp);border:1px solid rgba(56,189,248,0.35)}
+.req-badge.locked-badge{background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(239,68,68,0.4)}
+.bunker-icon{font-size:30px;margin:6px 0 4px}
+.bunker-name{font-weight:700;font-size:16px}
+.bunker-desc{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.4}
+.bunker-obstacles{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.obstacle-tag{display:inline-flex;align-items:center;gap:4px;background:var(--panel-3);border:1px solid var(--border);border-radius:7px;padding:3px 7px;font-size:11px;line-height:1.25;white-space:nowrap}
+.bunker-stats{display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace;border-top:1px solid rgba(255,255,255,0.07);padding-top:8px;gap:6px}
+.bunker-stats .label{color:var(--muted)}
+.loadout-header,.caravan-header{display:flex;align-items:flex-start;gap:10px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.big-icon,.caravan-header .icon{font-size:32px;flex-shrink:0;line-height:1;padding-top:2px}
+.loadout-header .info,.caravan-header .info{flex:1;min-width:0}
+.loadout-header .name,.caravan-header .name{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:15px;line-height:1.25}
+.loadout-header .obstacles{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;width:100%}
+.risk-meter{text-align:right;flex-shrink:0}
+.risk-meter .label{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap}
+.risk-meter .value{font-size:20px;font-weight:800;line-height:1.15}
+.slots-info{font-size:13px;color:var(--muted);margin-bottom:10px}
+.slots-info span{color:var(--text);font-weight:700;font-family:'JetBrains Mono',monospace}
+.tool-select-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px}
+.tool-select{background:var(--panel-2);border:1px solid var(--border);border-radius:11px;padding:10px}
+.tool-select.not-owned{opacity:.58}
+.tool-name{font-weight:700;font-size:14px}
+.tool-effect,.tool-owned{font-size:12px;color:var(--muted);margin-top:2px}
+.tool-qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tool-qty button{width:34px;height:34px;border-radius:8px;background:var(--panel-3);border:1px solid var(--border);font-size:18px;font-weight:700}
+.tool-qty .qty{min-width:24px;text-align:center;font-weight:700;font-family:'JetBrains Mono',monospace}
+.hack-box{display:flex;flex-direction:column;gap:14px}
+.hack-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.hack-pins{display:flex;gap:8px}
+.pin{width:36px;height:36px;border-radius:9px;background:var(--panel-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'JetBrains Mono',monospace}
+.pin.current{border-color:var(--warn);color:var(--warn);box-shadow:0 0 12px rgba(245,158,11,0.25)}
+.pin.done{background:var(--accent-dark);border-color:var(--accent);color:#fff}
+.noise-wrap{min-width:170px;flex:1;max-width:340px}
+.noise-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;font-weight:600}
+.meter-track{height:14px;background:var(--hazard),#090c0a;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,#84cc16,#f59e0b,#ef4444);transition:width .12s linear}
+.hack-bar{position:relative;height:66px;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.04) 0 1px,transparent 1px 10%),#090c0a;border:2px solid var(--border-hi);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 24px rgba(0,0,0,0.7)}
+.hack-zone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(132,204,22,0.28),rgba(132,204,22,0.45));border-left:2px solid #bef264;border-right:2px solid #bef264;box-shadow:0 0 16px rgba(132,204,22,0.25)}
+.hack-marker{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 12px #fff,0 0 4px var(--accent);border-radius:3px}
+#hack-lock-btn{width:100%;padding:16px;font-size:17px;text-transform:uppercase}
+.caravan-section-title{font-family:'Chakra Petch',sans-serif;font-size:14px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;letter-spacing:.4px}
+.shop-item{display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:9px;transition:border-color .14s}
+.shop-item:hover{border-color:var(--border-hi)}
+.shop-item.demand-card{border-color:rgba(251,191,36,0.26);background:linear-gradient(135deg,rgba(251,191,36,0.06),var(--panel-2))}
+.tool-icon-wrap{font-size:28px;width:44px;text-align:center;flex-shrink:0}
+.tool-info{flex:1;min-width:0}
+.tool-info .name{font-weight:700;font-size:14px}
+.tool-info .desc,.tool-info .targets{font-size:12px;color:var(--muted);margin-top:2px}
+.demand-stock-hint{font-size:11px;font-family:'JetBrains Mono',monospace;margin-top:3px}
+.demand-stock-hint.has-item{color:#bef264}
+.demand-stock-hint.no-item{color:var(--muted)}
+.buy-btn{background:linear-gradient(180deg,#94e01c 0%,#65a30d 100%);color:#091005;font-family:'JetBrains Mono',monospace;font-weight:800;border-radius:10px;padding:10px 14px;min-height:40px;white-space:nowrap}
+.sell-demand-btn{background:linear-gradient(180deg,#fcd34d 0%,#d97706 100%);color:#140d02;font-family:'JetBrains Mono',monospace;font-weight:800;border-radius:10px;padding:10px 13px;min-height:40px;white-space:nowrap}
+.equipped-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(101,163,13,0.14),var(--panel-2));border:1px solid rgba(132,204,22,0.45);border-radius:12px;padding:12px;margin-bottom:14px}
+.equipped-banner .info{flex:1}
+.durability-bar{height:8px;background:#090c0a;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.durability-fill{height:100%}
+.durability-text{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.collection-group{margin-bottom:16px}
+.collection-group-title{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:13px;margin-bottom:8px;letter-spacing:.6px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.inv-item{position:relative;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px 10px 10px;text-align:center;overflow:hidden;transition:transform .12s,border-color .12s}
+.inv-item:hover{transform:translateY(-2px);border-color:var(--border-hi)}
+.rarity-bar{position:absolute;top:0;left:0;right:0;height:4px}
+.inv-item .name{font-weight:700;font-size:13px;margin-top:6px}
+.inv-item .price{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin:4px 0 8px}
+.btn-mini{width:100%;padding:7px 8px;border-radius:8px;background:var(--panel-3);border:1px solid var(--border);font-size:12px;font-weight:600;margin-top:4px}
+.btn-mini.equip{background:var(--accent-dark);color:#fff;border-color:var(--accent)}
+.rarity-COMMON{color:#9ca3af}.rarity-UNCOMMON{color:#4ade80}.rarity-RARE{color:#38bdf8}.rarity-EPIC{color:#c084fc}.rarity-LEGENDARY{color:#fbbf24}
+.bg-COMMON{background:#9ca3af}.bg-UNCOMMON{background:#4ade80}.bg-RARE{background:#38bdf8}.bg-EPIC{background:#c084fc}.bg-LEGENDARY{background:#fbbf24}
+.modal{display:none;position:fixed;inset:0;background:rgba(3,6,4,0.82);backdrop-filter:blur(5px);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.modal-card,.result-card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--border-hi);border-radius:18px;padding:20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7)}
+.guide-card{max-width:470px;text-align:left}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.guide-title{margin:0;font-family:'Chakra Petch',sans-serif;font-size:20px;text-transform:uppercase;color:#bef264}
+.guide-close-x{width:34px;height:34px;border-radius:9px;background:var(--panel-2);border:1px solid var(--border);font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.guide-sub{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.45}
+.guide-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.guide-tip{display:flex;gap:10px;align-items:flex-start;background:var(--panel-2);border:1px solid var(--border);border-radius:11px;padding:9px 11px;font-size:12px;line-height:1.4}
+.guide-tip-icon{font-size:18px;line-height:1.2;flex-shrink:0}
+.guide-tip strong{display:block;font-size:13px;color:var(--text);margin-bottom:2px}
+.guide-tip span{color:var(--muted)}
+.result-card.success{border-color:var(--accent);box-shadow:0 20px 50px rgba(0,0,0,0.7),0 0 30px rgba(132,204,22,0.16)}
+.result-card.fail{border-color:var(--danger);box-shadow:0 20px 50px rgba(0,0,0,0.7),0 0 30px rgba(239,68,68,0.16)}
+.interrupt-icon,.result-icon-wrap{font-size:44px;margin-bottom:6px}
+.interrupt-title,.result-title{font-family:'Chakra Petch',sans-serif;font-size:21px;font-weight:700;text-transform:uppercase}
+.result-title.success{color:#bef264}.result-title.fail{color:#f87171}
+.interrupt-desc{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.interrupt-timer-bar{height:6px;background:#090c0a;border-radius:999px;overflow:hidden;margin-bottom:12px}
+.interrupt-timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--danger),var(--warn))}
+.interrupt-choices{display:flex;flex-direction:column;gap:8px}
+.interrupt-choice{width:100%;text-align:left;background:var(--panel-2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-weight:700;font-size:14px}
+.interrupt-choice:hover:not(:disabled){border-color:var(--accent)}
+.interrupt-choice small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.result-item-name{font-family:'Chakra Petch',sans-serif;font-size:19px;font-weight:700;margin-top:6px}
+.result-rarity{font-size:12px;font-family:'JetBrains Mono',monospace;font-weight:800;margin-top:3px}
+.result-price{font-size:16px;font-weight:700;margin:8px 0;color:#bef264}
+.result-xp{color:var(--xp);font-weight:700;font-size:14px;margin:6px 0}
+.result-penalty{color:#f87171;font-weight:700;font-family:'JetBrains Mono',monospace;margin:8px 0}
+.result-event{background:var(--panel-2);border-left:3px solid var(--accent);border-radius:8px;padding:8px 10px;text-align:left;margin:10px 0 14px;font-size:12px}
+.result-event.negative{border-left-color:var(--danger)}
+.event-name{font-weight:700}
+.event-desc{color:var(--muted);margin-top:2px}
+#toast-container{position:fixed;top:66px;right:12px;left:auto;max-width:260px;z-index:60;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.toast{background:rgba(18,25,20,0.94);backdrop-filter:blur(8px);border:1px solid var(--border-hi);border-radius:9px;padding:6px 10px;font-size:11px;font-weight:600;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,0.5);animation:toastIn .14s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-color:var(--accent);color:#d9f99d}
+.toast.error{border-color:var(--danger);color:#fca5a5}
+.toast.warn{border-color:var(--warn);color:#fde68a}
+.toast.xp{border-color:var(--xp);color:#bae6fd}
+.empty-msg{color:var(--muted);text-align:center;padding:24px 12px;font-size:14px}
+.shake{animation:shakeAnim .35s ease}
+@keyframes shakeAnim{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+kbd{display:none;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,0.07);border:1px solid var(--border-hi);color:var(--muted);margin-left:6px;vertical-align:middle;line-height:1}
+.hotkeys-hint{display:none;margin-top:12px;padding:10px 14px;background:var(--panel-3);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);gap:14px;flex-wrap:wrap;align-items:center}
+.hotkeys-hint span{display:inline-flex;align-items:center;gap:6px}
+.hotkeys-hint .hk-label{color:var(--accent);font-weight:700;font-family:'Chakra Petch',sans-serif;letter-spacing:.6px}
+@media (hover:hover) and (pointer:fine){
+  kbd{display:inline-block}
+  .hotkeys-hint{display:flex}
+  .bunker-card:not(.locked):hover{transform:translateY(-3px)}
+  .hack-bar:hover{border-color:#bef264;box-shadow:inset 0 0 24px rgba(0,0,0,0.7),0 0 20px rgba(132,204,22,0.15)}
+  .btn:hover:not(:disabled){filter:brightness(1.06)}
+  .menu-actions .btn.secondary:hover{border-color:var(--accent);color:#bef264}
+  .inv-item:hover{border-color:var(--accent)}
+}
+@media (min-width:1100px){
+  #app{max-width:1100px;padding:16px 24px 40px}
+  .bunker-grid{grid-template-columns:repeat(auto-fill,minmax(256px,1fr))}
+  .tool-select-list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .menu-actions{display:flex;flex-wrap:wrap}
+  .menu-actions .btn{flex:1 1 190px}
+  .menu-actions .btn.primary-wide{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="pill money-pill">💰 <span id="money-display">0</span>₽</div>
+      <div class="pill xp-pill">⭐ Ур. <span id="level-display">1</span></div>
+      <div class="pill eq-pill" id="equipped-mini"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="sound-btn" aria-label="Звук">🔊</button>
+    </div>
+  </header>
+
+  <section id="screen-menu" class="screen active">
+    <div class="menu-hero">
+      <div class="menu-tag">SECTOR // UNDERGROUND</div>
+      <h1>БУНКЕРЫ И ПРОТИВОГАЗЫ</h1>
+      <p>Качай уровень, бери снаряжение под сложные объекты и собирай редкие маски</p>
+    </div>
+    <div class="level-card">
+      <div class="level-top">
+        <span class="level-badge" id="menu-level-title">УРОВЕНЬ 1 · СТАЛКЕР-НОВИЧОК</span>
+        <span class="level-xp-text" id="menu-xp-text">0 / 140 XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="menu-xp-fill"></div></div>
+    </div>
+    <div class="menu-actions">
+      <button class="btn primary-wide" onclick="goTo('map')">🗺️ КАРТА БУНКЕРОВ</button>
+      <button class="btn secondary" onclick="goTo('inventory')">🎒 ИНВЕНТАРЬ</button>
+      <button class="btn secondary" onclick="goTo('shop')">🛒 МАГАЗИН</button>
+      <button class="btn secondary" id="btn-caravan" style="display:none" onclick="goTo('caravan')">🐪 КАРАВАН</button>
+      <button class="btn secondary" onclick="resetGame()">🗑️ СБРОС</button>
+    </div>
+    <div class="stats-bar" id="menu-stats"></div>
+    <div class="quests-box">
+      <h3>ЗАДАНИЯ</h3>
+      <div id="quests-list"></div>
+    </div>
+    <div class="hotkeys-hint">
+      <span class="hk-label">⌨ ХОТКЕИ</span>
+      <span><kbd>Пробел</kbd> фиксация</span>
+      <span><kbd>Enter</kbd> забрать / закрыть</span>
+      <span><kbd>Esc</kbd> назад / закрыть</span>
+    </div>
+  </section>
+
+  <section id="screen-map" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title">Карта бункеров</h2>
+      <button class="btn small secondary" onclick="goTo('menu')">← МЕНЮ</button>
+    </div>
+    <div class="conditions-bar" id="conditions-bar"></div>
+    <div class="bunker-grid" id="bunker-grid"></div>
+  </section>
+
+  <section id="screen-loadout" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title">Подготовка к рейду</h2>
+      <button class="btn small secondary" onclick="goTo('map')">← КАРТА</button>
+    </div>
+    <div id="loadout-content"></div>
+  </section>
+
+  <section id="screen-hack" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title" id="hack-title">ВЗЛОМ</h2>
+      <button class="btn small secondary" onclick="finishHack(false, true)">ОТСТУПИТЬ</button>
+    </div>
+    <div class="hack-box">
+      <div class="hack-top">
+        <div class="hack-pins" id="hack-pins"></div>
+        <div class="noise-wrap">
+          <div class="noise-label"><span>ШУМ</span><span id="hack-noise-pct">0%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="hack-noise-fill"></div></div>
+        </div>
+      </div>
+      <div class="hack-bar" id="hack-bar" onclick="tryLock()">
+        <div class="hack-zone" id="hack-zone"></div>
+        <div class="hack-marker" id="hack-marker"></div>
+      </div>
+      <button class="btn" id="hack-lock-btn" onclick="tryLock()">ЗАФИКСИРОВАТЬ (ТАП / ПРОБЕЛ)</button>
+    </div>
+  </section>
+
+  <section id="screen-shop" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title">Магазин снаряжения</h2>
+      <button class="btn small secondary" onclick="goTo('menu')">← МЕНЮ</button>
+    </div>
+    <div id="shop-content"></div>
+  </section>
+
+  <section id="screen-inventory" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title">Инвентарь и маски</h2>
+      <button class="btn small secondary" onclick="goTo('menu')">← МЕНЮ</button>
+    </div>
+    <div id="equipped-section"></div>
+    <div id="inventory-content"></div>
+  </section>
+
+  <section id="screen-caravan" class="screen">
+    <div class="screen-head">
+      <h2 class="screen-title">Караванщик</h2>
+      <button class="btn small secondary" onclick="goTo('menu')">← МЕНЮ</button>
+    </div>
+    <div id="caravan-content"></div>
+  </section>
+</div>
+
+<div class="modal" id="guide-modal" onclick="handleGuideBackdropClick(event)">
+  <div class="modal-card guide-card" onclick="event.stopPropagation()">
+    <div class="guide-head">
+      <h2 class="guide-title">Инструктаж новичка</h2>
+      <button class="guide-close-x" onclick="closeGuide()" aria-label="Закрыть">✕</button>
+    </div>
+    <p class="guide-sub">Показывается один раз при первом запуске.</p>
+    <div class="guide-list">
+      <div class="guide-tip"><div class="guide-tip-icon">🎯</div><div><strong>Фиксируй пины в зелёной зоне</strong><span>Жми кнопку или тапай по шкале (на ПК — Пробел). При 100% шума рейд провален.</span></div></div>
+      <div class="guide-tip"><div class="guide-tip-icon">🧰</div><div><strong>Бери снаряжение под сложные объекты</strong><span>Инструменты расширяют зону, режут шум или убирают пин.</span></div></div>
+      <div class="guide-tip"><div class="guide-tip-icon">😷</div><div><strong>Надевай противогаз перед вылазкой</strong><span>Защита от радиации и химии, но изнашивается после рейдов.</span></div></div>
+      <div class="guide-tip"><div class="guide-tip-icon">🐪</div><div><strong>Качай уровень и лови караванщика</strong><span>Опыт открывает локации, караван приносит скидки и покупает маски дороже.</span></div></div>
+    </div>
+    <div class="btn-row" style="margin-top:0"><button class="btn" onclick="closeGuide()">ПОНЯТНО</button></div>
+  </div>
+</div>
+
+<div class="modal" id="interrupt-modal"><div class="modal-card" id="interrupt-content"></div></div>
+<div class="modal" id="result-modal"><div class="result-card" id="result-card-content"></div></div>
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+class AudioEngine{constructor(){this.ctx=null;this.master=null;this.enabled=true}init(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=0.25;this.master.connect(this.ctx.destination)}catch(e){this.enabled=false}}if(this.ctx&&this.ctx.state==='suspended'){this.ctx.resume().catch(()=>{})}}tone(f,d,t='sine',v=0.2,dl=0){if(!this.enabled||!this.ctx)return;try{const n=this.ctx.currentTime+dl;const o=this.ctx.createOscillator();const g=this.ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(0.001,n+d);o.connect(g);g.connect(this.master);o.start(n);o.stop(n+d)}catch(e){}}click(){this.init();this.tone(800,0.04,'square',0.06)}hover(){if(!this.ctx)return;this.tone(500,0.03,'sine',0.03)}coin(){this.init();this.tone(1200,0.05,'square',0.08);this.tone(1600,0.1,'square',0.08,0.05)}buy(){this.init();this.tone(660,0.08,'square',0.08);this.tone(880,0.1,'square',0.08,0.08)}error(){this.init();this.tone(180,0.15,'sawtooth',0.1)}pinLock(){this.init();this.tone(660,0.08,'triangle',0.1);this.tone(990,0.1,'triangle',0.1,0.06)}alarm(){this.init();for(let i=0;i<4;i++)this.tone(880,0.1,'square',0.12,i*0.12)}levelUp(){this.init();[587,784,988,1175].forEach((f,i)=>this.tone(f,0.16,'triangle',0.14,i*0.09))}success(r){this.init();const n={COMMON:[523],UNCOMMON:[523,659],RARE:[523,659,784],EPIC:[523,659,784,1047],LEGENDARY:[523,659,784,1047,1319,1568]};(n[r]||[523]).forEach((f,i)=>this.tone(f,0.18,'triangle',0.14,i*0.11))}fail(){this.init();this.tone(220,0.3,'sawtooth',0.15);this.tone(165,0.4,'sawtooth',0.15,0.28);this.tone(110,0.5,'sawtooth',0.15,0.7)}}
+const audio=new AudioEngine();
+
+const MASK_THEMES={
+  civilian:{COMMON:[{name:'ГП-5',price:40},{name:'ГП-7',price:60},{name:'ППМ-88',price:50},{name:'РШ-4',price:45},{name:'ФЗУ',price:55},{name:'ШМ-41',price:35},{name:'БН-Т',price:65},{name:'ПДФ-Д',price:50}],UNCOMMON:[{name:'ПМК-1',price:220},{name:'ПМК-2',price:280},{name:'ММ-1',price:250},{name:'ШМС',price:200},{name:'МГП',price:300},{name:'ГП-7В',price:260},{name:'ПФМ-1',price:190},{name:'ПРВУ',price:310}],RARE:[{name:'ПМК-3',price:850},{name:'ФВУ-А',price:950},{name:'ПМК-3М',price:1000},{name:'ПДФ-2Ш',price:800},{name:'ПМК-3 (детский)',price:900}],EPIC:[{name:'ГП-21',price:3800},{name:'ПМК-4',price:4200},{name:'ГП-22В',price:3600}],LEGENDARY:[{name:'"Наследие Гражданской Обороны"',price:22000},{name:'"ГП-М"',price:26000}]},
+  soviet:{COMMON:[{name:'ПМГ',price:45},{name:'ПБФ',price:50},{name:'ШМ-41',price:35},{name:'ШМС',price:40},{name:'БН-Т',price:55},{name:'ПМГ-2',price:60}],UNCOMMON:[{name:'ПБФ-2',price:230},{name:'ШМС-2',price:270},{name:'ПФМ-1',price:210},{name:'ПРВУ',price:290},{name:'ПМГ-2М',price:250}],RARE:[{name:'ПМК-3',price:850},{name:'M17 (лендлиз)',price:950},{name:'ПМК-3М',price:1000},{name:'ПБФ-3',price:900}],EPIC:[{name:'ПМГ-3',price:3900},{name:'"Экспериментальный"',price:4300}],LEGENDARY:[{name:'"Призрак СССР"',price:24000},{name:'"Саркофаг-4"',price:29000}]},
+  medical:{COMMON:[{name:'Медимаск',price:55},{name:'3M 1860',price:45},{name:'Хирургическая',price:35},{name:'Медицинский респиратор',price:50},{name:'ПДФ-Д',price:40}],UNCOMMON:[{name:'N95-полнолицевой',price:250},{name:'Химзащитный медицинский',price:290},{name:'3M 6800',price:220},{name:'Медицинский полнолицевой',price:310}],RARE:[{name:'Полнолицевой с фильтром',price:900},{name:'M50 CBRN (мед.)',price:1000},{name:'Хирургический S10',price:950}],EPIC:[{name:'"Биологический"',price:3900},{name:'"Карантин"',price:4200}],LEGENDARY:[{name:'"Врач Судного Дня"',price:26000}]},
+  industrial:{COMMON:[{name:'РПГ-67',price:50},{name:'РУ-60М',price:55},{name:'Лепесток',price:40},{name:'Промышленный',price:60},{name:'Респиратор Р-2',price:35}],UNCOMMON:[{name:'3M 6200',price:230},{name:'Полумаска',price:250},{name:'Химический',price:270},{name:'Респиратор-полнолицевой',price:300}],RARE:[{name:'Полнолицевой',price:900},{name:'Кислородный',price:950},{name:'Изолирующий',price:1000},{name:'Промышленный CBRN',price:1050}],EPIC:[{name:'"Автономный дыхательный"',price:4000},{name:'"Химзащита ПРО"',price:4500}],LEGENDARY:[{name:'"Химзащита Титана"',price:28000},{name:'"Реактор"',price:32000}]},
+  military:{COMMON:[{name:'M17',price:65},{name:'M40',price:60},{name:'M40A1',price:70}],UNCOMMON:[{name:'M50',price:300},{name:'FM12',price:280},{name:'FM53',price:320}],RARE:[{name:'S10',price:1000},{name:'GSR',price:1050},{name:'ACH',price:950}],EPIC:[{name:'MSA Millennium',price:4200},{name:'M50 CBRN',price:4500},{name:'FM53 CBRN',price:4000}],LEGENDARY:[{name:'"Щит Родины"',price:25000},{name:'"Заслон"',price:28000},{name:'"Призрак Припяти"',price:30000},{name:'"Наследие Саркофага"',price:35000},{name:'"Чернобыль"',price:22000}]}
+};
+
+const TOOL_IDS=['lockpick','masterkey','boltCutter','stethoscope','jammer','cameraLoop','motionDetector','bribe','smoke','dogFood','respirator','thermal'];
+const TOOLS={
+  lockpick:{name:'Отмычка',icon:'🔧',price:80,noise:8,desc:'Шум за промах −8',targets:['lock','safe']},
+  masterkey:{name:'Универсальный ключ',icon:'🗝️',price:250,noise:18,desc:'Шум за промах −18',targets:['lock','safe']},
+  boltCutter:{name:'Болторез',icon:'🔩',price:450,pins:1,desc:'Пины −1 (грубо)',targets:['lock']},
+  stethoscope:{name:'Стетоскоп',icon:'🩺',price:350,zone:10,desc:'Зона +10% (сейфы)',targets:['safe']},
+  jammer:{name:'Глушилка',icon:'📡',price:400,zone:7,desc:'Зона +7%',targets:['alarm','motion','camera']},
+  cameraLoop:{name:'Петля камеры',icon:'📷',price:500,zone:9,desc:'Зона +9%',targets:['camera']},
+  motionDetector:{name:'Детектор движения',icon:'📻',price:300,startNoise:15,desc:'Старт. шум −15',targets:['motion','guard']},
+  bribe:{name:'Взятка',icon:'💵',price:800,startNoise:25,desc:'Старт. шум −25',targets:['guard']},
+  smoke:{name:'Дымовая шашка',icon:'💨',price:350,zone:5,noise:5,desc:'Зона +5%, шум −5',targets:['guard','camera']},
+  dogFood:{name:'Собачий корм',icon:'🦴',price:200,protects:'dog',desc:'Отвлекает собак (расходуется)',targets:['guard']},
+  respirator:{name:'Респиратор',icon:'😷',price:600,protects:'radiation',desc:'Защита от радиации (расходуется)',targets:['motion']},
+  thermal:{name:'Тепловизор',icon:'🔥',price:700,zone:6,noise:5,desc:'Зона +6%, шум −5',targets:['camera','guard']}
+};
+
+const RARITY_DURABILITY={COMMON:100,UNCOMMON:100,RARE:120,EPIC:150,LEGENDARY:200};
+const RARITY_PROTECTION={COMMON:2,UNCOMMON:5,RARE:10,EPIC:15,LEGENDARY:25};
+const RARITY_XP={COMMON:8,UNCOMMON:16,RARE:32,EPIC:65,LEGENDARY:140};
+const RARITY_DEMAND_MULT={COMMON:1.15,UNCOMMON:1.20,RARE:1.25,EPIC:1.30,LEGENDARY:1.35};
+const OBSTACLES={lock:{name:'Замок',icon:'🔒'},safe:{name:'Сейф',icon:'🔑'},alarm:{name:'Сигнализация',icon:'🚨'},camera:{name:'Камеры',icon:'📷'},guard:{name:'Патруль',icon:'👤'},motion:{name:'Датчик движения',icon:'📡'}};
+
+const BUNKERS=[
+  {id:'basement',codename:'БУНКЕР-01',name:'Заброшенный подвал',icon:'🚪',reqLevel:1,xpReward:18,zoneScale:1.0,speedMult:1.0,desc:'Тихо и пыльно. Охраны почти нет.',startNoise:10,noisePerMiss:20,obstacles:['lock'],maskTheme:'civilian',weights:{COMMON:55,UNCOMMON:30,RARE:12,EPIC:2.5,LEGENDARY:0.5}},
+  {id:'shelter',codename:'БУНКЕР-07',name:'Бомбоубежище',icon:'🏚️',reqLevel:2,xpReward:32,zoneScale:0.86,speedMult:1.15,desc:'Старое, но патрулируется. Советские противогазы.',startNoise:20,noisePerMiss:25,obstacles:['lock','alarm'],maskTheme:'soviet',weights:{COMMON:30,UNCOMMON:35,RARE:25,EPIC:8,LEGENDARY:2}},
+  {id:'hospital',codename:'БУНКЕР-04',name:'Заброшенная больница',icon:'🏥',reqLevel:3,xpReward:48,zoneScale:0.75,speedMult:1.28,desc:'Медицинские маски и фильтры. Камеры ещё работают.',startNoise:15,noisePerMiss:22,obstacles:['lock','camera'],maskTheme:'medical',weights:{COMMON:40,UNCOMMON:35,RARE:18,EPIC:5,LEGENDARY:2}},
+  {id:'lab',codename:'БУНКЕР-09',name:'Химическая лаборатория',icon:'🧪',reqLevel:4,xpReward:68,zoneScale:0.65,speedMult:1.42,desc:'Химическая опасность. Автоматика активна.',startNoise:25,noisePerMiss:28,obstacles:['lock','alarm','motion'],maskTheme:'industrial',weights:{COMMON:25,UNCOMMON:30,RARE:30,EPIC:12,LEGENDARY:3}},
+  {id:'metro',codename:'БУНКЕР-02',name:'Метро',icon:'🚇',reqLevel:5,xpReward:90,zoneScale:0.58,speedMult:1.55,desc:'Тоннели, советские маски, патрули.',startNoise:20,noisePerMiss:24,obstacles:['lock','guard','motion'],maskTheme:'soviet',weights:{COMMON:35,UNCOMMON:35,RARE:20,EPIC:8,LEGENDARY:2}},
+  {id:'arsenal',codename:'БУНКЕР-13',name:'Военный бункер',icon:'🛡️',reqLevel:7,xpReward:130,zoneScale:0.50,speedMult:1.70,desc:'Серьёзный объект. Охрана вооружена.',startNoise:30,noisePerMiss:30,obstacles:['lock','alarm','camera','guard'],maskTheme:'military',weights:{COMMON:10,UNCOMMON:20,RARE:40,EPIC:22,LEGENDARY:8}},
+  {id:'secret',codename:'БУНКЕР-00',name:'Засекреченный арсенал',icon:'🏭',reqLevel:10,xpReward:200,zoneScale:0.42,speedMult:1.88,desc:'Максимальная охрана. Максимальная награда.',startNoise:35,noisePerMiss:32,obstacles:['lock','alarm','camera','guard','motion'],maskTheme:'military',weights:{COMMON:5,UNCOMMON:15,RARE:35,EPIC:30,LEGENDARY:15}}
+];
+
+const WEATHERS=[{id:'clear',name:'Ясно',icon:'☀️',noiseMod:0,luckMod:0},{id:'rain',name:'Дождь',icon:'🌧️',noiseMod:-0.15,luckMod:0.05},{id:'snow',name:'Снег',icon:'❄️',noiseMod:-0.1,luckMod:0},{id:'storm',name:'Гроза',icon:'⛈️',noiseMod:0.1,luckMod:0.1}];
+const TIMES=[{id:'day',name:'День',icon:'🌞',noiseMod:0,luckMod:0},{id:'evening',name:'Вечер',icon:'🌆',noiseMod:-0.1,luckMod:0.1},{id:'night',name:'Ночь',icon:'🌙',noiseMod:-0.2,luckMod:0.2}];
+
+const INTERRUPTS=[
+  {id:'steps',name:'Слышны шаги!',icon:'👣',desc:'Патруль приближается...',time:4,choices:[{text:'Затаиться',sub:'Тихо, 60% успеха',resolve:()=>({noise:Math.random()<0.6?0:25,log:'Ты затаился'})},{text:'Продолжить работу',sub:'Шум +10',resolve:()=>({noise:10,log:'Ты продолжил'})},{text:'Отступить из бункера',sub:'Выйти без награды',resolve:()=>({retreat:true})}]},
+  {id:'dog',name:'Собака!',icon:'🐕',desc:'Сторожевая собака учуяла тебя!',time:3,choices:[{text:'Бросить приманку',sub:'−100₽, шум 0',resolve:()=>({money:-100,noise:0,log:'Собака отвлеклась'})},{text:'Бежать',sub:'Шум +30',resolve:()=>({noise:30,log:'Ты убежал'})}]},
+  {id:'radiation',name:'Радиация!',icon:'☢️',desc:'Дозиметр захлёбывается!',time:3,choices:[{text:'Держать противогаз',sub:'Нужен экипированный',requires:'mask',resolve:()=>({noise:0,log:'Противогаз защитил'})},{text:'Задержать дыхание',sub:'Шум +15',resolve:()=>({noise:15,log:'Едва не задохнулся'})}]},
+  {id:'chem',name:'Химическая утечка!',icon:'☣️',desc:'Пахнет хлором...',time:3,choices:[{text:'Надеть противогаз',sub:'Нужен экипированный',requires:'mask',resolve:()=>({noise:0,log:'Противогаз защитил'})},{text:'Задержать дыхание',sub:'Шум +15',resolve:()=>({noise:15,log:'Едва не задохнулся'})}]},
+  {id:'box',name:'Старый ящик',icon:'📦',desc:'В углу стоит ящик. Открыть?',time:5,choices:[{text:'Открыть (риск)',sub:'Возможны деньги или шум',resolve:()=>{const r=Math.random();if(r<0.5)return{money:randInt(200,800),noise:15,log:'Нашёл деньги!'};if(r<0.8)return{noise:25,log:'Ловушка!'};return{noise:40,log:'Сигнализация!'};}},{text:'Пропустить',sub:'Безопасно',resolve:()=>({noise:0,log:'Прошёл мимо'})}]},
+  {id:'light',name:'Луч фонаря',icon:'🔦',desc:'Вдалеке мелькнул свет.',time:4,choices:[{text:'Подождать',sub:'70% удачи',resolve:()=>({noise:Math.random()<0.7?-5:10,log:'Луч ушёл'})},{text:'Продолжить',sub:'Шум +5',resolve:()=>({noise:5,log:'Игнорируешь'})}]}
+];
+
+const POSITIVE_EVENTS=[{id:'cache',name:'Найден тайник',desc:'Старые купюры в вентиляции',money:[150,600]},{id:'extra_mask',name:'Второй противогаз',desc:'Стоял рядом, никем не замечен',extraMask:true},{id:'tool_return',name:'Инструмент уцелел',desc:'Снаряжение не израсходовано',returnTool:true}];
+const NEGATIVE_EVENTS=[{id:'trap',name:'Ловушка!',desc:'Ржавая растяжка у входа',money:[-300,-100]},{id:'guard',name:'Патруль рядом',desc:'Пришлось бежать, потеряв инструмент',loseTool:true},{id:'alarm',name:'Сигнализация!',desc:'Приехала группа быстрого реагирования',money:[-500,-200]}];
+const QUEST_POOL=[{id:'raid3',name:'Вскрой 3 бункера',target:3,reward:500,xpReward:45,type:'raids'},{id:'raid7',name:'Вскрой 7 бункеров',target:7,reward:1500,xpReward:110,type:'raids'},{id:'findRare',name:'Найди RARE противогаз',target:1,reward:800,xpReward:60,type:'find_rare'},{id:'findEpic',name:'Найди EPIC противогаз',target:1,reward:2000,xpReward:130,type:'find_epic'},{id:'sell5',name:'Продай 5 противогазов',target:5,reward:600,xpReward:50,type:'sell'},{id:'earn2000',name:'Заработай 2000₽',target:2000,reward:400,xpReward:40,type:'earn'}];
+
+const MAX_CARRIED=3;
+const MAX_TOASTS=3;
+const TOAST_TTL=1800;
+const SAVE_KEY='gasmask_v14_pc';
+const QUEST_RESET_HOURS=24;
+const PIN_NOISE=[4,6,9];
+
+function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function fmt(n){return n.toLocaleString('ru')}
+
+function maybeShowGuide(){if(state.tutorialSeen)return;const m=document.getElementById('guide-modal');if(m)m.classList.add('show')}
+function closeGuide(){const m=document.getElementById('guide-modal');if(m)m.classList.remove('show');if(!state.tutorialSeen){state.tutorialSeen=true;save()}}
+function handleGuideBackdropClick(e){if(e.target&&e.target.id==='guide-modal')closeGuide()}
+
+function getXpForNextLevel(level){return Math.round(140*Math.pow(level,1.65))}
+function getRankTitle(level){if(level>=10)return 'ЛЕГЕНДА ПОДЗЕМЕЛИЙ';if(level>=7)return 'ВЕТЕРАН БУНКЕРОВ';if(level>=5)return 'ОПЫТНЫЙ ВЗЛОМЩИК';if(level>=3)return 'ИСКАТЕЛЬ';return 'СТАЛКЕР-НОВИЧОК'}
+function gainXp(amount){if(!amount||amount<=0)return;state.xp+=amount;let lvl=false;while(state.xp>=getXpForNextLevel(state.level)){state.xp-=getXpForNextLevel(state.level);state.level++;lvl=true}if(lvl){audio.levelUp();toast(`Новый уровень: ${state.level} (${getRankTitle(state.level)})!`,'xp')}updateLevelUI()}
+function isBunkerUnlocked(b){return state.level>=(b.reqLevel||1)}
+function updateLevelUI(){const l=document.getElementById('level-display');if(l)l.textContent=state.level;const t=document.getElementById('menu-level-title');if(t)t.textContent=`УРОВЕНЬ ${state.level} · ${getRankTitle(state.level)}`;const need=getXpForNextLevel(state.level);const xt=document.getElementById('menu-xp-text');if(xt)xt.textContent=`${state.xp} / ${need} XP`;const xf=document.getElementById('menu-xp-fill');if(xf)xf.style.width=Math.min(100,Math.round(state.xp/need*100))+'%'}
+
+function defaultTools(){const o={};TOOL_IDS.forEach(id=>o[id]=0);return o}
+function defaultCarried(){const o={};TOOL_IDS.forEach(id=>o[id]=0);return o}
+function defaultState(){return{money:500,level:1,xp:0,inventory:[],tools:defaultTools(),soundEnabled:true,tutorialSeen:false,equipped:null,stats:{raids:0,successes:0,failures:0,totalEarned:0,raresFound:0,epicsFound:0,sold:0,earnedToday:0},dailyQuests:[],lastQuestReset:0,caravanOffer:null}}
+
+let state=defaultState();
+let currentWeather=WEATHERS[0],currentTime=TIMES[0];
+let selectedBunker=null;
+let carried=defaultCarried();
+let lastHoveredBtn=null;
+let interruptTimer=null;
+let weatherLocked=false;
+
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(raw){
+      const data=JSON.parse(raw);const def=defaultState();
+      state={...def,...data};
+      state.tutorialSeen=data.tutorialSeen===true;
+      state.level=Math.max(1,parseInt(state.level,10)||1);
+      state.xp=Math.max(0,parseInt(state.xp,10)||0);
+      state.stats={...def.stats,...(state.stats||{})};
+      state.tools={...def.tools,...(state.tools||{})};
+      if(!Array.isArray(state.inventory))state.inventory=[];
+      if(!Array.isArray(state.dailyQuests))state.dailyQuests=[];
+      if(state.equipped&&(!state.equipped.name||typeof state.equipped.maxDurability!=='number'))state.equipped=null;
+      if(state.caravanOffer){
+        if(!Array.isArray(state.caravanOffer.items))state.caravanOffer.items=[];
+        if(!Array.isArray(state.caravanOffer.demand))state.caravanOffer.demand=[];
+      }
+    }
+  }catch(e){state=defaultState()}
+  audio.enabled=state.soundEnabled;
+}
+
+function maskIcon(rarity,size=48){
+  const c={COMMON:'#9ca3af',UNCOMMON:'#4ade80',RARE:'#38bdf8',EPIC:'#c084fc',LEGENDARY:'#fbbf24'}[rarity];
+  const glow=rarity==='LEGENDARY'?`0 0 14px ${c}`:rarity==='EPIC'?`0 0 9px ${c}88`:`0 0 5px ${c}44`;
+  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" style="filter:drop-shadow(${glow})"><path d="M6 18 Q3 14 4 9" stroke="${c}" stroke-width="1.5" fill="none" opacity="0.5"/><path d="M34 18 Q37 14 36 9" stroke="${c}" stroke-width="1.5" fill="none" opacity="0.5"/><ellipse cx="20" cy="20" rx="13" ry="14" fill="${c}" opacity="0.92"/><circle cx="14" cy="17" r="3.8" fill="#090c0a"/><circle cx="26" cy="17" r="3.8" fill="#090c0a"/><circle cx="13" cy="16" r="1.5" fill="${c}" opacity="0.75"/><circle cx="25" cy="16" r="1.5" fill="${c}" opacity="0.75"/><rect x="15" y="24" width="10" height="3" rx="1.5" fill="#18181b"/><ellipse cx="20" cy="30" rx="4.5" ry="2.5" fill="#27272a" stroke="${c}" stroke-width="0.6"/></svg>`;
+}
+
+function dismissToast(el){if(!el||!el.parentNode)return;if(el._timer)clearTimeout(el._timer);el.style.transition='opacity 0.16s ease, transform 0.16s ease';el.style.opacity='0';el.style.transform='translateX(12px)';setTimeout(()=>{if(el.parentNode)el.remove()},160)}
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-container');if(!c)return;
+  const allNow=[...c.querySelectorAll('.toast')];
+  for(let i=MAX_TOASTS-1;i<allNow.length;i++){if(allNow[i]._timer)clearTimeout(allNow[i]._timer);allNow[i].remove()}
+  const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;c.prepend(t);
+  t._timer=setTimeout(()=>dismissToast(t),TOAST_TTL);
+}
+
+function rollConditions(){currentWeather=WEATHERS[randInt(0,WEATHERS.length-1)];currentTime=TIMES[randInt(0,TIMES.length-1)];weatherLocked=true}
+function totalNoiseMod(){return currentWeather.noiseMod+currentTime.noiseMod}
+function totalLuckMod(){return currentWeather.luckMod+currentTime.luckMod}
+
+function checkQuestReset(){
+  const now=Date.now(),last=state.lastQuestReset||0;
+  const hoursPassed=(now-last)/(1000*60*60);
+  if(!Array.isArray(state.dailyQuests)||state.dailyQuests.length===0||hoursPassed>=QUEST_RESET_HOURS){
+    rollQuests();state.lastQuestReset=now;
+    if(state.stats)state.stats.earnedToday=0;
+    save();
+  }
+}
+function rollQuests(){
+  const pool=[...QUEST_POOL],picked=[];
+  for(let i=0;i<3&&pool.length>0;i++){
+    const idx=randInt(0,pool.length-1);
+    const q={...pool[idx]};q.progress=0;q.done=false;
+    picked.push(q);pool.splice(idx,1);
+  }
+  state.dailyQuests=picked;
+}
+function updateQuestProgress(type,amount=1){
+  if(!Array.isArray(state.dailyQuests))return;
+  let changed=false;
+  state.dailyQuests.forEach(q=>{
+    if(!q||q.done)return;
+    if(q.type===type){
+      if(typeof q.progress!=='number')q.progress=0;
+      q.progress=Math.min(q.target,q.progress+amount);
+      if(q.progress>=q.target){
+        q.done=true;state.money+=q.reward;state.stats.totalEarned+=q.reward;state.stats.earnedToday+=q.reward;
+        const xp=q.xpReward||35;gainXp(xp);
+        toast(`Задание выполнено: +${fmt(q.reward)}₽ и +${xp} XP`,'success');audio.coin();
+      }
+      changed=true;
+    }
+  });
+  if(changed)save();
+}
+function renderQuests(){
+  const c=document.getElementById('quests-list');if(!c)return;
+  if(!Array.isArray(state.dailyQuests)||state.dailyQuests.length===0){c.innerHTML='<div style="color:#555;font-size:11px;padding:8px">Загрузка...</div>';return}
+  c.innerHTML=state.dailyQuests.map(q=>`<div class="quest ${q.done?'done':''}"><span class="q-name">${q.name}</span><span class="q-progress mono">${q.progress||0}/${q.target}</span><span class="q-reward">+${q.reward}₽ · +${q.xpReward||35} XP</span></div>`).join('');
+}
+
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+screen);if(el)el.classList.add('active');
+  if(screen==='map')renderMap();
+  if(screen==='shop')renderShop();
+  if(screen==='inventory')renderInventory();
+  if(screen==='loadout')renderLoadout();
+  if(screen==='menu')renderMenu();
+  if(screen==='caravan')renderCaravan();
+  updateMoney();updateLevelUI();updateEquippedMini();
+}
+function renderMenu(){
+  renderQuests();
+  const s=state.stats;
+  document.getElementById('menu-stats').innerHTML=`УРОВЕНЬ: <span>${state.level}</span> · РЕЙДОВ: <span>${s.raids}</span> · УСПЕХОВ: <span>${s.successes}</span> · ПРОВАЛОВ: <span>${s.failures}</span> · ЗАРАБОТАНО: <span>${fmt(s.totalEarned)}₽</span>`;
+  const hasCaravan=Boolean(state.caravanOffer&&((state.caravanOffer.items&&state.caravanOffer.items.length)||(state.caravanOffer.demand&&state.caravanOffer.demand.length)));
+  document.getElementById('btn-caravan').style.display=hasCaravan?'':'none';
+}
+function updateMoney(){document.getElementById('money-display').textContent=fmt(state.money)}
+function updateEquippedMini(){
+  const el=document.getElementById('equipped-mini');
+  if(!state.equipped){el.innerHTML='';return}
+  const m=state.equipped;const pct=Math.round(m.durability/m.maxDurability*100);
+  el.innerHTML=`😷 ${m.name} <span style="color:${pct>50?'#84cc16':pct>20?'#f59e0b':'#ef4444'}">${pct}%</span>`;
+}
+
+function renderMap(){
+  if(!weatherLocked)rollConditions();
+  const nMod=totalNoiseMod(),lMod=totalLuckMod();
+  const nText=nMod===0?'±0':(nMod>0?`+${Math.round(nMod*100)}%`:`${Math.round(nMod*100)}%`);
+  const lText=lMod===0?'±0':`+${Math.round(lMod*100)}%`;
+  document.getElementById('conditions-bar').innerHTML=`<div class="condition">${currentWeather.icon} ${currentWeather.name}<span class="mod">шум ${nText}</span></div><div class="condition">${currentTime.icon} ${currentTime.name}<span class="mod">удача ${lText}</span></div><div class="condition">⭐ Уровень: <b class="mono">${state.level}</b></div>`;
+  document.getElementById('bunker-grid').innerHTML=BUNKERS.map(b=>{
+    const unlocked=isBunkerUnlocked(b);
+    const obstaclesHtml=b.obstacles.map(o=>`<span class="obstacle-tag">${OBSTACLES[o].icon} ${OBSTACLES[o].name}</span>`).join('');
+    const legendChance=b.weights.LEGENDARY+b.weights.EPIC;
+    const zonePct=Math.round(28*(b.zoneScale||1));
+    const speedLabel=(b.speedMult||1).toFixed(2)+'x';
+    const badgeHtml=unlocked?`<span class="req-badge">УР. ${b.reqLevel}+ · +${b.xpReward} XP</span>`:`<span class="req-badge locked-badge">🔒 ТРЕБУЕТ УР. ${b.reqLevel}</span>`;
+    return `<div class="bunker-card ${unlocked?'':'locked'}" onclick="selectBunker('${b.id}')"><div class="bunker-top-row"><div class="bunker-codename">${b.codename}</div>${badgeHtml}</div><div class="bunker-icon">${unlocked?b.icon:'🔒'}</div><div class="bunker-name">${b.name}</div><div class="bunker-desc">${unlocked?b.desc:`Нужен ${b.reqLevel} уровень опыта.`}</div><div class="bunker-obstacles">${obstaclesHtml}</div><div class="bunker-stats"><div><span class="label">Зона:</span> <span style="color:#bef264">~${zonePct}%</span></div><div><span class="label">Скорость:</span> <span style="color:#fbbf24">${speedLabel}</span></div><div><span class="label">EPIC+:</span> <span style="color:#d8b4fe">${legendChance.toFixed(1)}%</span></div></div></div>`;
+  }).join('');
+}
+function selectBunker(id){
+  const b=BUNKERS.find(x=>x.id===id);if(!b)return;
+  if(!isBunkerUnlocked(b)){audio.error();toast(`Закрыто! Нужен ${b.reqLevel} уровень (сейчас ${state.level})`,'error');return}
+  selectedBunker=b;carried=defaultCarried();goTo('loadout');
+}
+
+function calcTotalCarried(){return Object.values(carried).reduce((s,v)=>s+v,0)}
+function zoneMult(){return selectedBunker?(1.5-(selectedBunker.zoneScale||1)*0.5):1}
+function noiseMult(){return selectedBunker?(0.8+(selectedBunker.noisePerMiss||20)/100*1.4):1}
+function getStartNoise(){
+  let bonus=0;
+  for(const [id,qty] of Object.entries(carried)){if(TOOLS[id]?.startNoise)bonus+=TOOLS[id].startNoise*qty}
+  return Math.max(0,Math.round((selectedBunker?.startNoise||10)*(1+totalNoiseMod())-bonus));
+}
+function getNoiseReduction(){
+  let bonus=0;const m=noiseMult();
+  for(const [id,qty] of Object.entries(carried)){if(TOOLS[id]?.noise)bonus+=TOOLS[id].noise*qty*m}
+  if(state.equipped&&state.equipped.durability>0)bonus+=RARITY_PROTECTION[state.equipped.rarity];
+  return Math.round(bonus);
+}
+function getZoneBonus(){
+  let bonus=0;const m=zoneMult();
+  for(const [id,qty] of Object.entries(carried)){if(TOOLS[id]?.zone)bonus+=TOOLS[id].zone*qty*m}
+  return Math.round(bonus);
+}
+function getPinsReduction(){let bonus=0;for(const [id,qty] of Object.entries(carried)){if(TOOLS[id]?.pins)bonus+=TOOLS[id].pins*qty}return bonus}
+function getProtections(){const list=[];for(const [id,qty] of Object.entries(carried)){if(TOOLS[id]?.protects&&qty>0)list.push(id)}return list}
+
+function renderLoadout(){
+  const c=document.getElementById('loadout-content');
+  if(!selectedBunker||!isBunkerUnlocked(selectedBunker)){goTo('map');return}
+  const startNoise=getStartNoise();
+  const totalCarried=calcTotalCarried();
+  const slotsLeft=MAX_CARRIED-totalCarried;
+  const pinsRed=getPinsReduction();
+  const totalPins=Math.max(1,3-pinsRed);
+  const protections=getProtections();
+  const zoneBonus=getZoneBonus();
+  const obstaclesHtml=selectedBunker.obstacles.map(o=>`<span class="obstacle-tag">${OBSTACLES[o].icon} ${OBSTACLES[o].name}</span>`).join('');
+  const maskStatus=state.equipped&&state.equipped.durability>0?`😷 ${state.equipped.name} (защита событий)`:'😷 Противогаз не надет';
+  const protectsHtml=protections.length?`<div style="font-size:11px;color:#bef264;margin-top:2px">Защита: ${protections.map(p=>TOOLS[p].name).join(', ')}</div>`:'';
+  const pinsInfo=pinsRed>0?`<div style="font-size:11px;color:#fbbf24;margin-top:2px">Пинов: ${totalPins} (−${pinsRed})</div>`:'';
+  const toolsHtml=Object.entries(TOOLS).map(([id,t])=>{
+    const owned=state.tools[id];const taken=carried[id];
+    const canAdd=slotsLeft>0&&taken<owned;const canRemove=taken>0;
+    const ownedClass=owned>0?'owned':'not-owned';
+    return `<div class="tool-select ${ownedClass}"><div class="tool-name">${t.icon} ${t.name}</div><div class="tool-effect">${t.desc}</div><div class="tool-owned">В наличии: ${owned}</div><div class="tool-qty"><button ${canRemove?'':'disabled'} onclick="adjustCarry('${id}',-1)">−</button><div class="qty">${taken}</div><button ${canAdd?'':'disabled'} onclick="adjustCarry('${id}',1)">+</button></div></div>`;
+  }).join('');
+  c.innerHTML=`<div class="loadout-header"><div class="big-icon">${selectedBunker.icon}</div><div class="info"><div class="name">${selectedBunker.codename} — ${selectedBunker.name}</div><div class="obstacles">${obstaclesHtml}</div><div style="font-size:11px;color:#bef264;margin-top:6px">${maskStatus}</div><div style="font-size:11px;color:#38bdf8;margin-top:2px">Опыт: до +${selectedBunker.xpReward} XP · Скорость: ${(selectedBunker.speedMult||1).toFixed(2)}x</div><div style="font-size:11px;color:#fbbf24;margin-top:2px">Бонус зоны от предметов: +${zoneBonus}%</div>${pinsInfo}${protectsHtml}</div><div class="risk-meter"><div class="label">СТАРТ. ШУМ</div><div class="value" style="color:${startNoise<15?'#84cc16':startNoise<25?'#f59e0b':'#ef4444'}">${startNoise}%</div></div></div><div class="slots-info">Снаряжение: <span>${totalCarried} / ${MAX_CARRIED}</span> единиц. Всё взятое сгорает при рейде.</div><div class="tool-select-list">${toolsHtml}</div><div class="btn-row"><button class="btn secondary" onclick="goTo('map')">← К КАРТЕ</button><button class="btn" onclick="startRaid()">НАЧАТЬ ВЗЛОМ</button></div>`;
+}
+function adjustCarry(id,delta){
+  const owned=state.tools[id],current=carried[id];
+  const total=calcTotalCarried(),newVal=current+delta;
+  if(newVal<0||newVal>owned)return;
+  if(delta>0&&total>=MAX_CARRIED)return;
+  carried[id]=newVal;renderLoadout();
+}
+
+let hack={active:false,pin:0,totalPins:3,noise:0,markerPos:0,markerDir:1,markerSpeed:65,zoneStart:30,zoneEnd:60,noisePerMiss:20,noiseReduction:0,zoneBonus:0,rafId:null,lastFrameTime:0,finished:false,eventActive:false,pendingEventAt:0,_lastLock:0};
+
+function startRaid(){
+  if(!selectedBunker||!isBunkerUnlocked(selectedBunker)||hack.active)return;
+  for(const [id,qty] of Object.entries(carried)){if(qty>0)state.tools[id]-=qty}
+  state.stats.raids++;save();
+  const pinsRed=getPinsReduction();
+  const totalPins=Math.max(1,3-pinsRed);
+  const speedMult=selectedBunker.speedMult||1;
+  hack={active:true,pin:0,totalPins,noise:getStartNoise(),markerPos:0,markerDir:1,markerSpeed:65*speedMult,zoneStart:30,zoneEnd:60,noisePerMiss:Math.max(5,Math.round(selectedBunker.noisePerMiss*(1+totalNoiseMod()))),noiseReduction:getNoiseReduction(),zoneBonus:getZoneBonus(),rafId:null,lastFrameTime:performance.now(),finished:false,eventActive:false,pendingEventAt:performance.now()+randInt(2500,4500),_lastLock:0};
+  if(Math.random()<(hack.noise/150)){const jump=randInt(15,30);hack.noise+=jump;toast(`Вас засекли на входе! Шум +${jump}`,'error');audio.error()}
+  goTo('hack');
+  document.getElementById('hack-title').textContent='ВЗЛОМ: '+selectedBunker.name.toUpperCase();
+  audio.init();audio.tone(180,0.15,'sine',0.12);
+  spawnPin();updateHackUI();
+  if(hack.rafId)cancelAnimationFrame(hack.rafId);
+  hack.lastFrameTime=performance.now();
+  hackLoop();
+}
+function spawnPin(){
+  const zoneScale=selectedBunker?.zoneScale||1;
+  const speedMult=selectedBunker?.speedMult||1;
+  const rawBaseWidth=(28-hack.pin*4.5)*zoneScale;
+  const clampedBase=Math.max(7,rawBaseWidth);
+  const width=Math.min(55,Math.max(5,clampedBase+hack.zoneBonus));
+  const maxStart=Math.max(1,92-width);
+  hack.zoneStart=4+Math.random()*maxStart;
+  hack.zoneEnd=hack.zoneStart+width;
+  hack.markerPos=hack.markerDir===1?0:100;
+  hack.markerSpeed=(68+hack.pin*24)*speedMult;
+}
+function hackLoop(now){
+  if(!hack.active||hack.finished)return;
+  if(now===undefined)now=performance.now();
+  const dt=Math.max(0,Math.min(0.05,(now-hack.lastFrameTime)/1000));
+  hack.lastFrameTime=now;
+  if(!hack.eventActive){
+    hack.markerPos+=hack.markerSpeed*dt*hack.markerDir;
+    if(hack.markerPos>=100){hack.markerPos=100;hack.markerDir=-1}
+    if(hack.markerPos<=0){hack.markerPos=0;hack.markerDir=1}
+    const marker=document.getElementById('hack-marker');
+    if(marker)marker.style.left=hack.markerPos+'%';
+    if(performance.now()>=hack.pendingEventAt&&hack.pin<hack.totalPins)triggerInterrupt();
+  }
+  hack.rafId=requestAnimationFrame(hackLoop);
+}
+function tryLock(){
+  if(!hack.active||hack.finished||hack.eventActive)return;
+  const now=performance.now();
+  if(hack._lastLock&&now-hack._lastLock<80)return;
+  hack._lastLock=now;
+  const hit=hack.markerPos>=hack.zoneStart&&hack.markerPos<=hack.zoneEnd;
+  if(hit){
+    hack.pin++;
+    const pinNoise=PIN_NOISE[hack.pin-1]||5;
+    hack.noise=Math.min(100,hack.noise+pinNoise);
+    audio.pinLock();
+    if(hack.noise>=100){finishHack(false);return}
+    if(hack.pin>=hack.totalPins){finishHack(true)}
+    else{spawnPin();updateHackUI();hack.pendingEventAt=performance.now()+randInt(2500,4500)}
+  }else{
+    const add=Math.max(5,hack.noisePerMiss-hack.noiseReduction);
+    hack.noise+=add;audio.error();
+    if(hack.noise>=100){hack.noise=100;finishHack(false)}
+    else{updateHackUI();const bar=document.getElementById('hack-bar');if(bar){bar.classList.add('shake');setTimeout(()=>bar.classList.remove('shake'),400)}}
+  }
+}
+function updateHackUI(){
+  let pinsHtml='';
+  for(let i=0;i<hack.totalPins;i++){
+    const cls=i<hack.pin?'done':i===hack.pin?'current':'';
+    const txt=i<hack.pin?'✓':(i+1);
+    pinsHtml+=`<div class="pin ${cls}">${txt}</div>`;
+  }
+  const pinsEl=document.getElementById('hack-pins');if(pinsEl)pinsEl.innerHTML=pinsHtml;
+  const zone=document.getElementById('hack-zone');
+  if(zone){zone.style.left=hack.zoneStart+'%';zone.style.width=(hack.zoneEnd-hack.zoneStart)+'%'}
+  const noiseFill=document.getElementById('hack-noise-fill');if(noiseFill)noiseFill.style.width=hack.noise+'%';
+  const noisePct=document.getElementById('hack-noise-pct');
+  if(noisePct){noisePct.textContent=Math.round(hack.noise)+'%';noisePct.style.color=hack.noise>70?'#ef4444':hack.noise>40?'#f59e0b':'#84cc16'}
+}
+
+function triggerInterrupt(){
+  if(hack.eventActive||hack.finished)return;
+  const protections=getProtections();
+  let ev=INTERRUPTS[randInt(0,INTERRUPTS.length-1)];
+  let protectedBy=null;
+  for(const toolId of protections){if(TOOLS[toolId].protects===ev.id&&carried[toolId]>0){protectedBy=toolId;break}}
+  if(protectedBy){carried[protectedBy]--;toast(`${TOOLS[protectedBy].name} защитил от "${ev.name}"`,'success');hack.pendingEventAt=performance.now()+randInt(4000,7000);return}
+  hack.eventActive=true;
+  const modal=document.getElementById('interrupt-modal');
+  const content=document.getElementById('interrupt-content');
+  audio.alarm();
+  const hasMask=state.equipped&&state.equipped.durability>0;
+  const timeLimit=ev.time;
+  const choicesHtml=ev.choices.map((ch,i)=>{let disabled='',reason='';if(ch.requires==='mask'&&!hasMask){disabled='disabled';reason=' — нужен противогаз'}return `<button class="interrupt-choice" ${disabled} onclick="resolveInterrupt(${i})">${ch.text}${reason}<small>${ch.sub||''}</small></button>`}).join('');
+  content.innerHTML=`<div class="interrupt-icon">${ev.icon}</div><div class="interrupt-title">${ev.name}</div><div class="interrupt-desc">${ev.desc}</div><div class="interrupt-timer-bar"><div class="interrupt-timer-fill" id="interrupt-timer"></div></div><div class="interrupt-choices">${choicesHtml}</div>`;
+  modal.classList.add('show');
+  window.__currentInterrupt={ev,startedAt:performance.now(),resolved:false};
+  if(interruptTimer){clearInterval(interruptTimer);interruptTimer=null}
+  interruptTimer=setInterval(()=>{
+    const ci=window.__currentInterrupt;
+    if(!ci||ci.resolved){clearInterval(interruptTimer);interruptTimer=null;return}
+    const elapsed=(performance.now()-ci.startedAt)/1000;
+    const left=Math.max(0,1-elapsed/timeLimit);
+    const fill=document.getElementById('interrupt-timer');
+    if(fill)fill.style.width=(left*100)+'%';
+    if(elapsed>=timeLimit){
+      clearInterval(interruptTimer);interruptTimer=null;
+      let autoIdx=0;
+      for(let i=0;i<ev.choices.length;i++){if(/отступ/i.test(ev.choices[i].text))continue;autoIdx=i;break}
+      toast('Не успел выбрать!','warn');
+      resolveInterrupt(autoIdx,true);
+    }
+  },100);
+}
+function resolveInterrupt(choiceIdx,auto){
+  const ci=window.__currentInterrupt;
+  if(!ci||ci.resolved)return;
+  ci.resolved=true;
+  if(interruptTimer){clearInterval(interruptTimer);interruptTimer=null}
+  const ev=ci.ev;const ch=ev.choices[choiceIdx];
+  if(!ch){document.getElementById('interrupt-modal').classList.remove('show');hack.eventActive=false;window.__currentInterrupt=null;return}
+  let result;
+  try{result=ch.resolve()}catch(e){result={noise:0,log:'Ошибка события'}}
+  document.getElementById('interrupt-modal').classList.remove('show');
+  hack.eventActive=false;window.__currentInterrupt=null;
+  if(result.retreat){finishHack(false,true);return}
+  if(typeof result.money==='number'&&result.money!==0){
+    if(result.money>0){state.money+=result.money;toast(`+${fmt(result.money)}₽`,'success')}
+    else{state.money=Math.max(0,state.money+result.money);toast(`${fmt(result.money)}₽`,'error')}
+    save();updateMoney();
+  }
+  if(typeof result.noise==='number'&&result.noise!==0){
+    hack.noise=Math.max(0,Math.min(100,hack.noise+result.noise));
+    if(result.noise>0)toast(`Шум +${result.noise}`,'error');
+    else toast(`Шум ${result.noise}`,'success');
+  }
+  if(result.log)toast(result.log);
+  updateHackUI();
+  if(hack.noise>=100){finishHack(false);return}
+  hack.pendingEventAt=performance.now()+randInt(4000,7000);
+}
+
+function finishHack(success,retreat){
+  if(hack.finished)return;
+  hack.finished=true;hack.active=false;hack.eventActive=false;
+  if(hack.rafId){cancelAnimationFrame(hack.rafId);hack.rafId=null}
+  if(interruptTimer){clearInterval(interruptTimer);interruptTimer=null}
+  const im=document.getElementById('interrupt-modal');if(im)im.classList.remove('show');
+  window.__currentInterrupt=null;
+  try{
+    if(state.equipped&&typeof state.equipped.durability==='number'){
+      const wear=randInt(10,25);
+      state.equipped.durability-=wear;
+      if(state.equipped.durability<=0){toast(`Противогаз "${state.equipped.name}" износился!`,'error');state.equipped=null}
+      save();
+    }
+  }catch(e){}
+  setTimeout(()=>{
+    try{
+      if(retreat){gainXp(5);save();showResult(false,null,0,5,{id:'retreat',name:'Отступление',desc:'Вы покинули бункер без награды'});return}
+      if(success){
+        if(!selectedBunker){showResult(false,null,0,0,null);return}
+        const mask=rollMaskWithLuck(selectedBunker,totalLuckMod());
+        const earnedXp=(selectedBunker.xpReward||18)+(RARITY_XP[mask.rarity]||8);
+        state.inventory.push(mask);state.stats.successes++;state.stats.totalEarned+=mask.price;
+        updateQuestProgress('raids',1);
+        if(mask.rarity==='RARE'){state.stats.raresFound++;updateQuestProgress('find_rare',1)}
+        if(mask.rarity==='EPIC'){state.stats.epicsFound++;updateQuestProgress('find_epic',1)}
+        if(mask.rarity==='LEGENDARY'){state.stats.raresFound++}
+        let event=null;
+        try{
+          if(Math.random()<0.35){
+            event=POSITIVE_EVENTS[randInt(0,POSITIVE_EVENTS.length-1)];
+            if(event.money){const b=randInt(event.money[0],event.money[1]);state.money+=b;event.gained=b}
+            if(event.extraMask){const ex=rollMaskWithLuck(selectedBunker,totalLuckMod());state.inventory.push(ex);event.extraMaskData=ex}
+            if(event.returnTool){const used=Object.entries(carried).filter(([id,q])=>q>0);if(used.length){const [rid]=used[randInt(0,used.length-1)];state.tools[rid]++;event.returnedTool=TOOLS[rid].name}}
+          }
+        }catch(e){event=null}
+        gainXp(earnedXp);save();
+        maybeSpawnCaravan();
+        showResult(true,mask,0,earnedXp,event);
+      }else{
+        const penalty=Math.max(50,Math.floor(state.money*0.25));
+        const failXp=Math.max(5,Math.round((selectedBunker?.xpReward||16)*0.15));
+        state.money=Math.max(0,state.money-penalty);
+        state.stats.failures++;updateQuestProgress('raids',1);
+        let event=null;
+        try{
+          if(Math.random()<0.4){
+            event=NEGATIVE_EVENTS[randInt(0,NEGATIVE_EVENTS.length-1)];
+            if(event.money){const l=-randInt(-event.money[1],-event.money[0]);state.money=Math.max(0,state.money+l);event.lost=Math.abs(l)}
+            if(event.loseTool){const used=Object.entries(carried).filter(([id,q])=>q>0);if(used.length){const [rid]=used[randInt(0,used.length-1)];state.tools[rid]=Math.max(0,state.tools[rid]-1);event.lostTool=TOOLS[rid].name}}
+          }
+        }catch(e){event=null}
+        gainXp(failXp);save();
+        showResult(false,null,penalty,failXp,event);
+      }
+    }catch(err){
+      console.error(err);
+      const m=document.getElementById('result-modal');
+      const c=document.getElementById('result-card-content');
+      c.className='result-card fail';
+      c.innerHTML=`<div class="result-title fail">ОШИБКА</div><div class="result-item-name">Что-то пошло не так</div><button class="btn" onclick="closeResult()">ЗАКРЫТЬ</button>`;
+      m.classList.add('show');
+    }
+  },350);
+}
+
+function rollMaskWithLuck(bunker,luckMod){
+  if(luckMod===undefined)luckMod=0;
+  const w={...bunker.weights};
+  if(luckMod>0){const shift=w.COMMON*luckMod;w.COMMON=Math.max(0,w.COMMON-shift);w.EPIC+=shift*0.5;w.LEGENDARY+=shift*0.5}
+  let total=0;for(const r in w)total+=w[r];
+  let roll=Math.random()*total;
+  let chosen='COMMON';
+  for(const rarity in w){if(roll<w[rarity]){chosen=rarity;break}roll-=w[rarity]}
+  const theme=MASK_THEMES[bunker.maskTheme];
+  const pool=theme[chosen];
+  const item=pool[randInt(0,pool.length-1)];
+  return{name:item.name,price:item.price,rarity:chosen};
+}
+
+function showResult(success,mask,penalty,xpGain,event){
+  const m=document.getElementById('result-modal');
+  const c=document.getElementById('result-card-content');
+  const xpHtml=xpGain>0?`<div class="result-xp">⭐ +${xpGain} XP</div>`:'';
+  const eventHtml=event?`<div class="result-event ${success?'':'negative'}"><div class="event-name">${success?'✦':'⚠'} ${event.name}</div><div class="event-desc">${event.desc}${event.gained?` (+${fmt(event.gained)}₽)`:''}${event.lost?` (−${fmt(event.lost)}₽)`:''}${event.extraMaskData?` (${event.extraMaskData.name})`:''}${event.returnedTool?` (${event.returnedTool})`:''}${event.lostTool?` (${event.lostTool})`:''}</div></div>`:'';
+  if(success&&mask){
+    audio.success(mask.rarity);
+    c.className='result-card success';
+    c.innerHTML=`<div class="result-title success">✦ ВСКРЫТО ✦</div><div class="result-icon-wrap">${maskIcon(mask.rarity,80)}</div><div class="result-item-name">${mask.name}</div><div class="result-rarity rarity-${mask.rarity}">${mask.rarity}</div><div class="result-price">💰 ${fmt(mask.price)}₽</div>${xpHtml}${eventHtml}<button class="btn" onclick="closeResult()">ЗАБРАТЬ <kbd>Enter</kbd></button>`;
+  }else{
+    audio.fail();
+    const app=document.getElementById('app');app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),400);
+    const isRetreat=event&&event.id==='retreat';
+    c.className='result-card fail';
+    c.innerHTML=`<div class="result-title fail">${isRetreat?'↩ ОТСТУПЛЕНИЕ':'✖ ПОЙМАН'}</div><div class="result-icon-wrap" style="font-size:60px">${isRetreat?'🚪':'🚨'}</div><div class="result-item-name">${isRetreat?'Вы покинули бункер':'Охрана вас засекла!'}</div>${penalty>0?`<div class="result-penalty">−${fmt(penalty)}₽ штраф</div>`:''}${xpHtml}${eventHtml}<button class="btn" onclick="closeResult()">УЙТИ <kbd>Enter</kbd></button>`;
+  }
+  m.classList.add('show');
+}
+
+function closeResult(){
+  document.getElementById('result-modal').classList.remove('show');
+  selectedBunker=null;carried=defaultCarried();
+  hack.active=false;hack.finished=false;hack.eventActive=false;
+  weatherLocked=false;
+  updateMoney();updateLevelUI();goTo('map');
+}
+
+function rollRandomMaskDemand(){
+  const rarities=['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'];
+  const rarityWeights=[35,28,20,12,5];
+  const totalW=rarityWeights.reduce((a,b)=>a+b,0);
+  let r=Math.random()*totalW;let rarity='COMMON';
+  for(let i=0;i<rarities.length;i++){if(r<rarityWeights[i]){rarity=rarities[i];break}r-=rarityWeights[i]}
+  const themes=Object.keys(MASK_THEMES);
+  const themeName=themes[randInt(0,themes.length-1)];
+  const pool=MASK_THEMES[themeName][rarity];
+  const baseMask=pool[randInt(0,pool.length-1)];
+  const mult=RARITY_DEMAND_MULT[rarity]||1.15;
+  const buyPrice=Math.round(baseMask.price*mult);
+  return{name:baseMask.name,rarity,basePrice:baseMask.price,price:buyPrice,mult};
+}
+
+function maybeSpawnCaravan(){
+  if(state.caravanOffer)return;
+  if(Math.random()<0.25)spawnCaravan();
+}
+function spawnCaravan(){
+  const stock=[];const demand=[];const count=randInt(2,3);
+  const toolPool=['masterkey','bribe','smoke','cameraLoop','boltCutter','respirator','thermal','motionDetector'];
+  const pool=[...toolPool.map(id=>({type:'tool',id,priceMult:0.65})),{type:'mask',rarity:'RARE',priceMult:0.8,theme:'civilian'},{type:'mask',rarity:'EPIC',priceMult:0.85,theme:'military'},{type:'mask',rarity:'LEGENDARY',priceMult:0.9,theme:'military'}];
+  const used=new Set();const usedDemandNames=new Set();
+  for(let i=0;i<count;i++){
+    let idx=randInt(0,pool.length-1);let tries=0;
+    while(used.has(idx)&&tries<20){idx=randInt(0,pool.length-1);tries++}
+    used.add(idx);const item=pool[idx];
+    if(item.type==='tool'){const t=TOOLS[item.id];stock.push({type:'tool',id:item.id,name:t.name,icon:t.icon,price:Math.round(t.price*item.priceMult),desc:t.desc})}
+    else{const pool2=MASK_THEMES[item.theme][item.rarity];const m=pool2[randInt(0,pool2.length-1)];stock.push({type:'mask',rarity:item.rarity,name:m.name,price:Math.round(m.price*item.priceMult)})}
+    let dMask=rollRandomMaskDemand();let dTries=0;
+    while(usedDemandNames.has(dMask.name)&&dTries<30){dMask=rollRandomMaskDemand();dTries++}
+    usedDemandNames.add(dMask.name);demand.push(dMask);
+  }
+  state.caravanOffer={items:stock,demand,createdAt:Date.now()};
+  save();toast('Караванщик прибыл!','success');
+}
+
+function findInventoryMaskIndex(targetMask){
+  return state.inventory.findIndex(m=>m.name===targetMask.name&&m.rarity===targetMask.rarity);
+}
+
+function renderCaravan(){
+  const c=document.getElementById('caravan-content');
+  const offer=state.caravanOffer;
+  const hasItems=offer&&Array.isArray(offer.items)&&offer.items.length>0;
+  const hasDemand=offer&&Array.isArray(offer.demand)&&offer.demand.length>0;
+  if(!offer||(!hasItems&&!hasDemand)){c.innerHTML='<div class="empty-msg">Караванщик уже уехал. Вернётся позже.</div>';return}
+  const header=`<div class="caravan-header"><div class="icon">🐪</div><div class="info"><div class="name">Странствующий торговец</div><div class="desc">Продаёт редкие товары со скидкой и дорого скупает нужные ему противогазы.</div></div></div>`;
+  const itemsHtml=hasItems?offer.items.map((it,i)=>{
+    const can=state.money>=it.price;
+    const iconHtml=it.type==='tool'?it.icon:maskIcon(it.rarity,40);
+    const subtitle=it.type==='tool'?it.desc:`Редкость: ${it.rarity}`;
+    return `<div class="shop-item caravan-special"><div class="tool-icon-wrap">${iconHtml}</div><div class="tool-info"><div class="name">${it.name}</div><div class="desc">${subtitle}</div></div><button class="buy-btn" ${can?'':'disabled'} onclick="buyCaravanItem(${i})">${fmt(it.price)}₽</button></div>`;
+  }).join(''):'<div class="empty-msg" style="padding:10px">Весь товар раскуплен.</div>';
+  const demandHtml=hasDemand?offer.demand.map((dm,i)=>{
+    const invIdx=findInventoryMaskIndex(dm);const hasInInv=invIdx>=0;
+    const bonusPct=Math.round((dm.mult-1)*100);
+    return `<div class="shop-item demand-card"><div class="tool-icon-wrap">${maskIcon(dm.rarity,42)}</div><div class="tool-info"><div class="name">${dm.name} <span class="rarity-${dm.rarity}" style="font-size:11px">${dm.rarity}</span></div><div class="desc">Надбавка +${bonusPct}% (база ${fmt(dm.basePrice)}₽)</div><div class="demand-stock-hint ${hasInInv?'has-item':'no-item'}">${hasInInv?'✓ Есть в инвентаре':'✕ Нет в инвентаре'}</div></div><button class="sell-demand-btn" ${hasInInv?'':'disabled'} onclick="sellCaravanDemand(${i})">Продать +${fmt(dm.price)}₽</button></div>`;
+  }).join(''):'<div class="empty-msg" style="padding:10px">Спрос закрыт.</div>';
+  c.innerHTML=header+`<div class="caravan-section-title">В продаже у караванщика (${hasItems?offer.items.length:0})</div>`+itemsHtml+`<div class="caravan-section-title">Спрос караванщика (${hasDemand?offer.demand.length:0})</div>`+demandHtml+`<div class="btn-row"><button class="btn secondary" onclick="dismissCaravan()">ОТПУСТИТЬ КАРАВАНЩИКА</button></div>`;
+}
+
+function buyCaravanItem(idx){
+  const offer=state.caravanOffer;if(!offer||!offer.items[idx])return;
+  const it=offer.items[idx];
+  if(state.money<it.price){toast('Недостаточно денег','error');audio.error();return}
+  state.money-=it.price;
+  if(it.type==='tool'){state.tools[it.id]++}
+  else{state.inventory.push({name:it.name,price:it.price,rarity:it.rarity})}
+  offer.items.splice(idx,1);
+  if((!offer.items||offer.items.length===0)&&(!offer.demand||offer.demand.length===0))state.caravanOffer=null;
+  save();audio.buy();toast(`Куплено: ${it.name}`,'success');
+  renderCaravan();updateMoney();
+}
+
+function sellCaravanDemand(idx){
+  const offer=state.caravanOffer;
+  if(!offer||!Array.isArray(offer.demand)||!offer.demand[idx])return;
+  const dm=offer.demand[idx];
+  const invIdx=findInventoryMaskIndex(dm);
+  if(invIdx<0){toast('Нет такого противогаза в инвентаре','error');audio.error();return}
+  state.inventory.splice(invIdx,1);
+  state.money+=dm.price;state.stats.sold++;state.stats.totalEarned+=dm.price;
+  gainXp(8);
+  updateQuestProgress('sell',1);updateQuestProgress('earn',dm.price);
+  offer.demand.splice(idx,1);
+  if((!offer.items||offer.items.length===0)&&(!offer.demand||offer.demand.length===0))state.caravanOffer=null;
+  save();audio.coin();toast(`Продано караванщику: ${dm.name} за ${fmt(dm.price)}₽`,'success');
+  renderCaravan();updateMoney();updateLevelUI();
+}
+
+function dismissCaravan(){state.caravanOffer=null;save();goTo('menu')}
+
+function renderShop(){
+  document.getElementById('shop-content').innerHTML=Object.entries(TOOLS).map(([id,t])=>{
+    const can=state.money>=t.price;
+    const targetsHtml=t.targets.map(x=>`${OBSTACLES[x].icon} ${OBSTACLES[x].name}`).join(' · ');
+    return `<div class="shop-item"><div class="tool-icon-wrap">${t.icon}</div><div class="tool-info"><div class="name">${t.name} <span style="color:#666">(в наличии: ${state.tools[id]})</span></div><div class="desc">${t.desc}</div><div class="targets">Против: ${targetsHtml}</div></div><button class="buy-btn" ${can?'':'disabled'} onclick="buyTool('${id}')">${fmt(t.price)}₽</button></div>`;
+  }).join('');
+}
+function buyTool(id){
+  const t=TOOLS[id];
+  if(state.money<t.price){toast('Недостаточно денег','error');audio.error();return}
+  state.money-=t.price;state.tools[id]++;
+  save();audio.buy();toast(`Куплено: ${t.name}`,'success');
+  renderShop();updateMoney();
+}
+
+function renderInventory(){
+  const eq=document.getElementById('equipped-section');
+  if(state.equipped){
+    const e=state.equipped;const pct=Math.round(e.durability/e.maxDurability*100);
+    eq.innerHTML=`<div class="equipped-banner"><div>${maskIcon(e.rarity,56)}</div><div class="info"><div class="label">ЭКИПИРОВАНО</div><div class="name">${e.name} <span class="rarity-${e.rarity}" style="font-size:11px">${e.rarity}</span></div><div class="durability-bar"><div class="durability-fill" style="width:${pct}%;background:${pct>50?'#84cc16':pct>20?'#f59e0b':'#ef4444'}"></div></div><div class="durability-text">Прочность: ${Math.max(0,e.durability)} / ${e.maxDurability} · Защита от событий +${RARITY_PROTECTION[e.rarity]}</div></div><button class="btn small secondary" onclick="unequipMask()">СНЯТЬ</button></div>`;
+  }else{eq.innerHTML=''}
+  const c=document.getElementById('inventory-content');
+  if(state.inventory.length===0){c.innerHTML='<div class="empty-msg">Коллекция пуста. Вскройте бункер!</div>';return}
+  const byRarity={};
+  state.inventory.forEach((m,i)=>{if(!byRarity[m.rarity])byRarity[m.rarity]=[];byRarity[m.rarity].push({...m,idx:i})});
+  const order=['LEGENDARY','EPIC','RARE','UNCOMMON','COMMON'];
+  let html='';
+  order.forEach(r=>{
+    if(!byRarity[r])return;
+    html+=`<div class="collection-group"><div class="collection-group-title rarity-${r}">${r} (${byRarity[r].length})</div><div class="inv-grid">${byRarity[r].map(m=>`<div class="inv-item"><div class="rarity-bar bg-${m.rarity}"></div><div class="icon-wrap">${maskIcon(m.rarity,56)}</div><div class="name">${m.name}</div><div class="price">${fmt(m.price)}₽</div><button class="btn-mini equip" onclick="equipMask(${m.idx})">ЭКИПИРОВАТЬ</button><button class="btn-mini" onclick="sellMask(${m.idx})">Продать</button></div>`).join('')}</div></div>`;
+  });
+  c.innerHTML=html;
+}
+function equipMask(idx){
+  const m=state.inventory[idx];if(!m)return;
+  if(state.equipped){state.inventory.push({name:state.equipped.name,price:state.equipped.price,rarity:state.equipped.rarity})}
+  state.equipped={name:m.name,price:m.price,rarity:m.rarity,maxDurability:RARITY_DURABILITY[m.rarity],durability:RARITY_DURABILITY[m.rarity]};
+  const removeIdx=state.inventory.findIndex((x,i)=>x.name===m.name&&x.rarity===m.rarity&&x.price===m.price);
+  if(removeIdx>=0)state.inventory.splice(removeIdx,1);else state.inventory.splice(idx,1);
+  save();audio.buy();toast(`Экипирован: ${m.name}`,'success');
+  renderInventory();updateEquippedMini();
+}
+function unequipMask(){
+  if(!state.equipped)return;
+  state.inventory.push({name:state.equipped.name,price:state.equipped.price,rarity:state.equipped.rarity});
+  state.equipped=null;save();renderInventory();updateEquippedMini();
+}
+function sellMask(idx){
+  const m=state.inventory[idx];if(!m)return;
+  state.money+=m.price;state.inventory.splice(idx,1);
+  state.stats.sold++;state.stats.totalEarned+=m.price;
+  gainXp(5);
+  updateQuestProgress('sell',1);updateQuestProgress('earn',m.price);
+  save();audio.coin();toast(`Продано: ${m.name} за ${fmt(m.price)}₽`,'success');
+  renderInventory();updateMoney();
+}
+
+function resetGame(){
+  if(!confirm('Сбросить весь прогресс?'))return;
+  localStorage.removeItem(SAVE_KEY);
+  state=defaultState();checkQuestReset();
+  audio.enabled=true;document.getElementById('sound-btn').textContent='🔊';
+  weatherLocked=false;
+  updateMoney();updateLevelUI();updateEquippedMini();goTo('menu');
+  maybeShowGuide();
+}
+
+document.getElementById('sound-btn').addEventListener('click',(e)=>{
+  e.stopPropagation();
+  audio.enabled=!audio.enabled;
+  state.soundEnabled=audio.enabled;save();
+  document.getElementById('sound-btn').textContent=audio.enabled?'🔊':'🔇';
+  if(audio.enabled)audio.click();
+});
+
+document.addEventListener('click',(e)=>{
+  const btn=e.target.closest('button');
+  if(btn&&!btn.disabled&&btn.id!=='sound-btn'&&btn.id!=='hack-lock-btn'&&!btn.classList.contains('interrupt-choice'))audio.click();
+},true);
+
+document.addEventListener('mouseover',(e)=>{
+  const btn=e.target.closest('button');
+  if(btn&&!btn.disabled&&btn!==lastHoveredBtn){lastHoveredBtn=btn;audio.hover()}
+});
+
+document.addEventListener('keydown',(e)=>{
+  if(e.code==='Escape'){
+    const gm=document.getElementById('guide-modal');
+    if(gm&&gm.classList.contains('show')){closeGuide();return}
+    const rm=document.getElementById('result-modal');
+    if(rm&&rm.classList.contains('show')){closeResult();return}
+    const im=document.getElementById('interrupt-modal');
+    if(im&&im.classList.contains('show'))return;
+    const activeScreen=document.querySelector('.screen.active');
+    if(activeScreen&&activeScreen.id!=='screen-menu'&&activeScreen.id!=='screen-hack'){
+      if(activeScreen.id==='screen-loadout')goTo('map');
+      else goTo('menu');
+    }
+    return;
+  }
+  if(e.code==='Space'&&hack.active&&!hack.finished&&!hack.eventActive){
+    e.preventDefault();tryLock();return;
+  }
+  if(e.code==='Enter'){
+    const rm=document.getElementById('result-modal');
+    if(rm&&rm.classList.contains('show')){e.preventDefault();closeResult();return}
+  }
+});
+
+load();
+checkQuestReset();
+document.getElementById('sound-btn').textContent=state.soundEnabled?'🔊':'🔇';
+updateMoney();
+updateLevelUI();
+updateEquippedMini();
+goTo('menu');
+maybeShowGuide();
+</script>
+</body>
+</html>

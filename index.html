@@ -54,6 +54,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .quest{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px}
 .quest.done{opacity:.65;border-color:var(--accent-dark);background:rgba(77,124,15,0.14)}
 .q-reward{color:#fbbf24;font-weight:700;font-size:12px;white-space:nowrap}
+.menu-footer{display:flex;justify-content:flex-end;margin-top:10px;padding-top:4px}
+.version-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);opacity:.45;letter-spacing:.6px;user-select:none}
 .conditions-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .condition{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
 .condition .mod{color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace}
@@ -246,6 +248,9 @@ kbd{display:none;font-family:'JetBrains Mono',monospace;font-size:10px;font-weig
       <span><kbd>Enter</kbd> забрать / закрыть</span>
       <span><kbd>Esc</kbd> назад / закрыть</span>
     </div>
+    <div class="menu-footer">
+      <span class="version-tag" id="game-version">v1.5</span>
+    </div>
   </section>
 
   <section id="screen-map" class="screen">
@@ -323,7 +328,7 @@ kbd{display:none;font-family:'JetBrains Mono',monospace;font-size:10px;font-weig
       <div class="guide-tip"><div class="guide-tip-icon">🎯</div><div><strong>Фиксируй пины в зелёной зоне</strong><span>Жми кнопку или тапай по шкале (на ПК — Пробел). При 100% шума рейд провален.</span></div></div>
       <div class="guide-tip"><div class="guide-tip-icon">🧰</div><div><strong>Бери снаряжение под сложные объекты</strong><span>Инструменты расширяют зону, режут шум или убирают пин.</span></div></div>
       <div class="guide-tip"><div class="guide-tip-icon">😷</div><div><strong>Надевай противогаз перед вылазкой</strong><span>Защита от радиации и химии, но изнашивается после рейдов.</span></div></div>
-      <div class="guide-tip"><div class="guide-tip-icon">🐪</div><div><strong>Качай уровень и лови караванщика</strong><span>Опыт открывает локации, караван приносит скидки и покупает маски дороже.</span></div></div>
+      <div class="guide-tip"><div class="guide-tip-icon">🐪</div><div><strong>Качай уровень и лови караванщика</strong><span>Опыт открывает локации, караван приносит инструменты со скидкой и дорого скупает EPIC и LEGENDARY маски.</span></div></div>
     </div>
     <div class="btn-row" style="margin-top:0"><button class="btn" onclick="closeGuide()">ПОНЯТНО</button></div>
   </div>
@@ -335,6 +340,8 @@ kbd{display:none;font-family:'JetBrains Mono',monospace;font-size:10px;font-weig
 
 <script>
 'use strict';
+const GAME_VERSION='v1.5';
+
 class AudioEngine{constructor(){this.ctx=null;this.master=null;this.enabled=true}init(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=0.25;this.master.connect(this.ctx.destination)}catch(e){this.enabled=false}}if(this.ctx&&this.ctx.state==='suspended'){this.ctx.resume().catch(()=>{})}}tone(f,d,t='sine',v=0.2,dl=0){if(!this.enabled||!this.ctx)return;try{const n=this.ctx.currentTime+dl;const o=this.ctx.createOscillator();const g=this.ctx.createGain();o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(0.001,n+d);o.connect(g);g.connect(this.master);o.start(n);o.stop(n+d)}catch(e){}}click(){this.init();this.tone(800,0.04,'square',0.06)}hover(){if(!this.ctx)return;this.tone(500,0.03,'sine',0.03)}coin(){this.init();this.tone(1200,0.05,'square',0.08);this.tone(1600,0.1,'square',0.08,0.05)}buy(){this.init();this.tone(660,0.08,'square',0.08);this.tone(880,0.1,'square',0.08,0.08)}error(){this.init();this.tone(180,0.15,'sawtooth',0.1)}pinLock(){this.init();this.tone(660,0.08,'triangle',0.1);this.tone(990,0.1,'triangle',0.1,0.06)}alarm(){this.init();for(let i=0;i<4;i++)this.tone(880,0.1,'square',0.12,i*0.12)}levelUp(){this.init();[587,784,988,1175].forEach((f,i)=>this.tone(f,0.16,'triangle',0.14,i*0.09))}success(r){this.init();const n={COMMON:[523],UNCOMMON:[523,659],RARE:[523,659,784],EPIC:[523,659,784,1047],LEGENDARY:[523,659,784,1047,1319,1568]};(n[r]||[523]).forEach((f,i)=>this.tone(f,0.18,'triangle',0.14,i*0.11))}fail(){this.init();this.tone(220,0.3,'sawtooth',0.15);this.tone(165,0.4,'sawtooth',0.15,0.28);this.tone(110,0.5,'sawtooth',0.15,0.7)}}
 const audio=new AudioEngine();
 
@@ -365,7 +372,7 @@ const TOOLS={
 const RARITY_DURABILITY={COMMON:100,UNCOMMON:100,RARE:120,EPIC:150,LEGENDARY:200};
 const RARITY_PROTECTION={COMMON:2,UNCOMMON:5,RARE:10,EPIC:15,LEGENDARY:25};
 const RARITY_XP={COMMON:8,UNCOMMON:16,RARE:32,EPIC:65,LEGENDARY:140};
-const RARITY_DEMAND_MULT={COMMON:1.15,UNCOMMON:1.20,RARE:1.25,EPIC:1.30,LEGENDARY:1.35};
+const RARITY_DEMAND_MULT={EPIC:1.30,LEGENDARY:1.35};
 const OBSTACLES={lock:{name:'Замок',icon:'🔒'},safe:{name:'Сейф',icon:'🔑'},alarm:{name:'Сигнализация',icon:'🚨'},camera:{name:'Камеры',icon:'📷'},guard:{name:'Патруль',icon:'👤'},motion:{name:'Датчик движения',icon:'📡'}};
 
 const BUNKERS=[
@@ -528,6 +535,8 @@ function renderMenu(){
   document.getElementById('menu-stats').innerHTML=`УРОВЕНЬ: <span>${state.level}</span> · РЕЙДОВ: <span>${s.raids}</span> · УСПЕХОВ: <span>${s.successes}</span> · ПРОВАЛОВ: <span>${s.failures}</span> · ЗАРАБОТАНО: <span>${fmt(s.totalEarned)}₽</span>`;
   const hasCaravan=Boolean(state.caravanOffer&&((state.caravanOffer.items&&state.caravanOffer.items.length)||(state.caravanOffer.demand&&state.caravanOffer.demand.length)));
   document.getElementById('btn-caravan').style.display=hasCaravan?'':'none';
+  const verEl=document.getElementById('game-version');
+  if(verEl)verEl.textContent=GAME_VERSION;
 }
 function updateMoney(){document.getElementById('money-display').textContent=fmt(state.money)}
 function updateEquippedMini(){
@@ -863,16 +872,12 @@ function closeResult(){
 }
 
 function rollRandomMaskDemand(){
-  const rarities=['COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'];
-  const rarityWeights=[35,28,20,12,5];
-  const totalW=rarityWeights.reduce((a,b)=>a+b,0);
-  let r=Math.random()*totalW;let rarity='COMMON';
-  for(let i=0;i<rarities.length;i++){if(r<rarityWeights[i]){rarity=rarities[i];break}r-=rarityWeights[i]}
+  const rarity=Math.random()<0.7?'EPIC':'LEGENDARY';
   const themes=Object.keys(MASK_THEMES);
   const themeName=themes[randInt(0,themes.length-1)];
   const pool=MASK_THEMES[themeName][rarity];
   const baseMask=pool[randInt(0,pool.length-1)];
-  const mult=RARITY_DEMAND_MULT[rarity]||1.15;
+  const mult=RARITY_DEMAND_MULT[rarity]||1.30;
   const buyPrice=Math.round(baseMask.price*mult);
   return{name:baseMask.name,rarity,basePrice:baseMask.price,price:buyPrice,mult};
 }
@@ -884,14 +889,15 @@ function maybeSpawnCaravan(){
 function spawnCaravan(){
   const stock=[];const demand=[];const count=randInt(2,3);
   const toolPool=['masterkey','bribe','smoke','cameraLoop','boltCutter','respirator','thermal','motionDetector'];
-  const pool=[...toolPool.map(id=>({type:'tool',id,priceMult:0.65})),{type:'mask',rarity:'RARE',priceMult:0.8,theme:'civilian'},{type:'mask',rarity:'EPIC',priceMult:0.85,theme:'military'},{type:'mask',rarity:'LEGENDARY',priceMult:0.9,theme:'military'}];
   const used=new Set();const usedDemandNames=new Set();
   for(let i=0;i<count;i++){
-    let idx=randInt(0,pool.length-1);let tries=0;
-    while(used.has(idx)&&tries<20){idx=randInt(0,pool.length-1);tries++}
-    used.add(idx);const item=pool[idx];
-    if(item.type==='tool'){const t=TOOLS[item.id];stock.push({type:'tool',id:item.id,name:t.name,icon:t.icon,price:Math.round(t.price*item.priceMult),desc:t.desc})}
-    else{const pool2=MASK_THEMES[item.theme][item.rarity];const m=pool2[randInt(0,pool2.length-1)];stock.push({type:'mask',rarity:item.rarity,name:m.name,price:Math.round(m.price*item.priceMult)})}
+    let idx=randInt(0,toolPool.length-1);let tries=0;
+    while(used.has(idx)&&tries<20){idx=randInt(0,toolPool.length-1);tries++}
+    used.add(idx);
+    const toolId=toolPool[idx];
+    const t=TOOLS[toolId];
+    stock.push({type:'tool',id:toolId,name:t.name,icon:t.icon,price:Math.round(t.price*0.65),desc:t.desc});
+
     let dMask=rollRandomMaskDemand();let dTries=0;
     while(usedDemandNames.has(dMask.name)&&dTries<30){dMask=rollRandomMaskDemand();dTries++}
     usedDemandNames.add(dMask.name);demand.push(dMask);
@@ -910,19 +916,19 @@ function renderCaravan(){
   const hasItems=offer&&Array.isArray(offer.items)&&offer.items.length>0;
   const hasDemand=offer&&Array.isArray(offer.demand)&&offer.demand.length>0;
   if(!offer||(!hasItems&&!hasDemand)){c.innerHTML='<div class="empty-msg">Караванщик уже уехал. Вернётся позже.</div>';return}
-  const header=`<div class="caravan-header"><div class="icon">🐪</div><div class="info"><div class="name">Странствующий торговец</div><div class="desc">Продаёт редкие товары со скидкой и дорого скупает нужные ему противогазы.</div></div></div>`;
+  const header=`<div class="caravan-header"><div class="icon">🐪</div><div class="info"><div class="name">Странствующий торговец</div><div class="desc">Продаёт редкие инструменты со скидкой 35% и дорого скупает EPIC и LEGENDARY противогазы.</div></div></div>`;
   const itemsHtml=hasItems?offer.items.map((it,i)=>{
     const can=state.money>=it.price;
     const iconHtml=it.type==='tool'?it.icon:maskIcon(it.rarity,40);
     const subtitle=it.type==='tool'?it.desc:`Редкость: ${it.rarity}`;
     return `<div class="shop-item caravan-special"><div class="tool-icon-wrap">${iconHtml}</div><div class="tool-info"><div class="name">${it.name}</div><div class="desc">${subtitle}</div></div><button class="buy-btn" ${can?'':'disabled'} onclick="buyCaravanItem(${i})">${fmt(it.price)}₽</button></div>`;
-  }).join(''):'<div class="empty-msg" style="padding:10px">Весь товар раскуплен.</div>';
+  }).join(''):'<div class="empty-msg" style="padding:10px">Весь инструмент раскуплен.</div>';
   const demandHtml=hasDemand?offer.demand.map((dm,i)=>{
     const invIdx=findInventoryMaskIndex(dm);const hasInInv=invIdx>=0;
     const bonusPct=Math.round((dm.mult-1)*100);
     return `<div class="shop-item demand-card"><div class="tool-icon-wrap">${maskIcon(dm.rarity,42)}</div><div class="tool-info"><div class="name">${dm.name} <span class="rarity-${dm.rarity}" style="font-size:11px">${dm.rarity}</span></div><div class="desc">Надбавка +${bonusPct}% (база ${fmt(dm.basePrice)}₽)</div><div class="demand-stock-hint ${hasInInv?'has-item':'no-item'}">${hasInInv?'✓ Есть в инвентаре':'✕ Нет в инвентаре'}</div></div><button class="sell-demand-btn" ${hasInInv?'':'disabled'} onclick="sellCaravanDemand(${i})">Продать +${fmt(dm.price)}₽</button></div>`;
   }).join(''):'<div class="empty-msg" style="padding:10px">Спрос закрыт.</div>';
-  c.innerHTML=header+`<div class="caravan-section-title">В продаже у караванщика (${hasItems?offer.items.length:0})</div>`+itemsHtml+`<div class="caravan-section-title">Спрос караванщика (${hasDemand?offer.demand.length:0})</div>`+demandHtml+`<div class="btn-row"><button class="btn secondary" onclick="dismissCaravan()">ОТПУСТИТЬ КАРАВАНЩИКА</button></div>`;
+  c.innerHTML=header+`<div class="caravan-section-title">Инструменты в продаже (${hasItems?offer.items.length:0})</div>`+itemsHtml+`<div class="caravan-section-title">Спрос на редкие маски (${hasDemand?offer.demand.length:0})</div>`+demandHtml+`<div class="btn-row"><button class="btn secondary" onclick="dismissCaravan()">ОТПУСТИТЬ КАРАВАНЩИКА</button></div>`;
 }
 
 function buyCaravanItem(idx){
@@ -946,7 +952,7 @@ function sellCaravanDemand(idx){
   if(invIdx<0){toast('Нет такого противогаза в инвентаре','error');audio.error();return}
   state.inventory.splice(invIdx,1);
   state.money+=dm.price;state.stats.sold++;state.stats.totalEarned+=dm.price;
-  gainXp(8);
+  gainXp(15);
   updateQuestProgress('sell',1);updateQuestProgress('earn',dm.price);
   offer.demand.splice(idx,1);
   if((!offer.items||offer.items.length===0)&&(!offer.demand||offer.demand.length===0))state.caravanOffer=null;
